@@ -55,11 +55,8 @@
     "searchPlaceholder": "Utazások keresése..."
   },
   "TripCardActions": {
-    "delete": "Törlés",
-    "confirmTitle": "Törlés megerősítése",
-    "confirmDescription": "Biztosan törölni szeretnéd ezt az utazást: {tripName}?",
-    "cancel": "Mégse",
-    "confirmDelete": "Utazás törlése"
+    "edit": "Szerkesztés",
+    "delete": "Törlés"
   },
   "NewTrip": {
     "open": "Utazás létrehozása",
@@ -69,6 +66,22 @@
     "dateRange": "Dátum",
     "creating": "Létrehozás...",
     "create": "Létrehozás"
+  },
+  "UpdateTrip": {
+    "title": "Utazás szerkesztése",
+    "description": "Módosítsd az utazás részleteit.",
+    "name": "Név",
+    "dateRange": "Dátum",
+    "updating": "Mentés...",
+    "update": "Metnés",
+    "cancel": "Mégse"
+  },
+  "DeleteTripDialog": {
+    "title": "Utazás törlése",
+    "description": "Biztosan törölni szeretnéd az utazást: {tripName}? Ez a művelet nem visszavonható.",
+    "deleting": "Törlés...",
+    "delete": "Törlés",
+    "cancel": "Mégse"
   },
   "DatePicker": {
     "pickADate": "Válassz dátumot"

@@ -53,11 +53,8 @@
     "searchPlaceholder": "Search trips..."
   },
   "TripCardActions": {
-    "delete": "Delete",
-    "confirmTitle": "Delete trip?",
-    "confirmDescription": "Are you sure you want to delete {tripName}?",
-    "cancel": "Cancel",
-    "confirmDelete": "Delete trip"
+    "edit": "Edit",
+    "delete": "Delete"
   },
   "NewTrip": {
     "open": "Create trip",
@@ -67,6 +64,22 @@
     "dateRange": "Date",
     "creating": "Creating...",
     "create": "Create trip"
+  },
+  "UpdateTrip": {
+    "title": "Update trip",
+    "description": "Update the details for your trip.",
+    "name": "Name",
+    "dateRange": "Date",
+    "updating": "Updating...",
+    "update": "Save",
+    "cancel": "Cancel"
+  },
+  "DeleteTripDialog": {
+    "title": "Delete trip",
+    "description": "Are you sure you want to delete the trip: {tripName}? This action cannot be undone.",
+    "deleting": "Deleting...",
+    "delete": "Delete",
+    "cancel": "Cancel"
   },
   "DatePicker": {
     "pickADate": "Pick a date"
