@@ -4,6 +4,7 @@ import DatePicker from "@/components/date-picker/date-picker";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -123,6 +124,9 @@ const UpdateTripDialog = ({
               </p>
             )}
             <DialogFooter>
+              <DialogClose render={<Button type="button" variant="outline" />}>
+                {t("cancel")}
+              </DialogClose>
               <Button
                 type="submit"
                 disabled={
