@@ -4,6 +4,14 @@ import messages from "@/messages/en.json";
 import { screen } from "@testing-library/react";
 import { getTranslations } from "next-intl/server";
 
+jest.mock(
+  "@/components/pages/trips/new-trip-dialog/new-trip-dialog",
+  () =>
+    function MockNewTripDialog({ triggerLabel }: { triggerLabel?: string }) {
+      return <button type="button">{triggerLabel}</button>;
+    },
+);
+
 const getTranslationsMock = jest.mocked(getTranslations);
 const translations = messages.NoTrips;
 
