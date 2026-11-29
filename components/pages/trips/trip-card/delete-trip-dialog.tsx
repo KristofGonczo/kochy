@@ -60,8 +60,9 @@ const DeleteTripDialog = ({
             type="button"
             variant="destructive"
             onClick={() => deleteTrip.mutate({ id: tripId })}
+            disabled={deleteTrip.isPending}
           >
-            {t("delete")}
+            {deleteTrip.isPending ? t("deleting") : t("delete")}
           </Button>
         </DialogFooter>
       </DialogContent>
