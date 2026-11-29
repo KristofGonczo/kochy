@@ -63,7 +63,8 @@
     "name": "Name",
     "dateRange": "Date",
     "creating": "Creating...",
-    "create": "Create trip"
+    "create": "Create trip",
+    "cancel": "Cancel"
   },
   "UpdateTrip": {
     "title": "Update trip",

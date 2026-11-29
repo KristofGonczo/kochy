@@ -65,7 +65,8 @@
     "name": "Név",
     "dateRange": "Dátum",
     "creating": "Létrehozás...",
-    "create": "Létrehozás"
+    "create": "Létrehozás",
+    "cancel": "Mégse"
   },
   "UpdateTrip": {
     "title": "Utazás szerkesztése",
