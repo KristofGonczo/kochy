@@ -1,53 +1,28 @@
 "use client";
 
+import DeleteTripDialog from "@/components/pages/trips/trip-card/delete-trip-dialog";
+import UpdateTripDialog from "@/components/pages/trips/update-trip-dialog/update-trip-dialog";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useTRPC } from "@/trpc/client";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Ellipsis, Trash2 } from "lucide-react";
+import type { trip as tripSchema } from "@/db/schema";
+import type { InferSelectModel } from "drizzle-orm";
+import { Ellipsis, Pencil, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 const TripCardActions = ({
-  tripId,
-  tripName,
+  trip,
 }: {
-  tripId: number;
-  tripName: string;
+  trip: InferSelectModel<typeof tripSchema>;
 }) => {
   const t = useTranslations("TripCardActions");
-  const trpc = useTRPC();
-  const queryClient = useQueryClient();
-  const router = useRouter();
-
-  const [confirmOpen, setConfirmOpen] = useState(false);
-
-  const deleteTrip = useMutation(
-    trpc.trips.delete.mutationOptions({
-      onSuccess: () => {
-        queryClient.invalidateQueries({
-          queryKey: trpc.trips.list.queryKey(),
-        });
-        setConfirmOpen(false);
-        router.refresh();
-      },
-    }),
-  );
+  const [updateOpen, setUpdateOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
 
   return (
     <>
@@ -58,37 +33,30 @@ const TripCardActions = ({
           <Ellipsis />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
+          <DropdownMenuItem onClick={() => setUpdateOpen(true)}>
+            <Pencil />
+            {t("edit")}
+          </DropdownMenuItem>
           <DropdownMenuItem
             variant="destructive"
-            onClick={() => setConfirmOpen(true)}
+            onClick={() => setDeleteOpen(true)}
           >
             <Trash2 />
             {t("delete")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{t("confirmTitle")}</DialogTitle>
-            <DialogDescription>
-              {t("confirmDescription", { tripName })}
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <DialogClose render={<Button type="button" variant="outline" />}>
-              {t("cancel")}
-            </DialogClose>
-            <Button
-              type="button"
-              variant="destructive"
-              onClick={() => deleteTrip.mutate({ id: tripId })}
-            >
-              {t("confirmDelete")}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <UpdateTripDialog
+        trip={trip}
+        open={updateOpen}
+        onOpenChange={setUpdateOpen}
+      />
+      <DeleteTripDialog
+        tripId={trip.id}
+        tripName={trip.name}
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+      />
     </>
   );
 };

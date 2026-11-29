@@ -27,7 +27,7 @@ const TripCard = async ({
           </Link>
         </CardTitle>
         <CardAction>
-          <TripCardActions tripId={trip.id} tripName={trip.name} />
+          <TripCardActions trip={trip} />
         </CardAction>
       </CardHeader>
       <CardContent className="space-y-2">
