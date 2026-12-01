@@ -1,6 +1,6 @@
 "use client";
 
-import DeleteTripDialog from "@/components/pages/trips/trip-card/delete-trip-dialog";
+import DeleteTripDialog from "@/components/pages/trips/delete-trip-dialog/delete-trip-dialog";
 import UpdateTripDialog from "@/components/pages/trips/update-trip-dialog/update-trip-dialog";
 import { Button } from "@/components/ui/button";
 import {
