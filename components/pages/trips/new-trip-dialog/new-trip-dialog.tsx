@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { formatDateOnly } from "@/lib/date";
 import { useTRPC } from "@/trpc/client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
@@ -55,8 +56,8 @@ const NewTripDialog = ({ triggerLabel }: { triggerLabel?: string }) => {
   const handleSubmit = (formData: FormData) => {
     createTrip.mutate({
       name: formValues.name,
-      from: formValues.from.toISOString(),
-      to: formValues.to.toISOString(),
+      from: formatDateOnly(formValues.from),
+      to: formatDateOnly(formValues.to),
     });
   };
 

@@ -45,8 +45,8 @@ const trip = {
   id: 42,
   ownerId: "owner-1",
   name: "Summer holiday",
-  startDate: new Date("2025-06-10T00:00:00.000Z"),
-  endDate: new Date("2025-06-15T00:00:00.000Z"),
+  startDate: "2025-06-10",
+  endDate: "2025-06-15",
   createdAt: new Date("2025-01-01T00:00:00.000Z"),
   updatedAt: new Date("2025-01-01T00:00:00.000Z"),
 };

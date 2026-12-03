@@ -27,8 +27,8 @@ export const trip = pgTable.withRLS(
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
     name: text("name").notNull(),
-    startDate: date("start_date", { mode: "date" }).notNull(),
-    endDate: date("end_date", { mode: "date" }).notNull(),
+    startDate: date("start_date", { mode: "string" }).notNull(),
+    endDate: date("end_date", { mode: "string" }).notNull(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at")
       .defaultNow()

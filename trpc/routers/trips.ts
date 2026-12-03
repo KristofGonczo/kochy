@@ -19,8 +19,8 @@ export const tripsRouter = {
       z
         .object({
           name: z.string().trim().min(1, { message: "Trips.nameRequired" }),
-          from: z.iso.datetime().nonoptional({ message: "Trips.fromRequired" }),
-          to: z.iso.datetime().nonoptional({ message: "Trips.toRequired" }),
+          from: z.iso.date().nonoptional({ message: "Trips.fromRequired" }),
+          to: z.iso.date().nonoptional({ message: "Trips.toRequired" }),
         })
         .refine((input) => input.from <= input.to, {
           path: ["to"],
@@ -34,8 +34,8 @@ export const tripsRouter = {
           .values({
             ownerId: ctx.user.id,
             name: input.name,
-            startDate: new Date(input.from),
-            endDate: new Date(input.to),
+            startDate: input.from,
+            endDate: input.to,
           })
           .returning(),
       );
@@ -48,8 +48,8 @@ export const tripsRouter = {
         .object({
           id: z.number().int().positive(),
           name: z.string().trim().min(1, { message: "Trips.nameRequired" }),
-          from: z.iso.datetime().nonoptional({ message: "Trips.fromRequired" }),
-          to: z.iso.datetime().nonoptional({ message: "Trips.toRequired" }),
+          from: z.iso.date().nonoptional({ message: "Trips.fromRequired" }),
+          to: z.iso.date().nonoptional({ message: "Trips.toRequired" }),
         })
         .refine((input) => input.from <= input.to, {
           path: ["to"],
@@ -62,8 +62,8 @@ export const tripsRouter = {
           .update(trip)
           .set({
             name: input.name,
-            startDate: new Date(input.from),
-            endDate: new Date(input.to),
+            startDate: input.from,
+            endDate: input.to,
           })
           .where(eq(trip.id, input.id))
           .returning(),

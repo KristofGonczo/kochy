@@ -30,8 +30,8 @@ jest.mock("@/components/date-picker/date-picker", () => ({
       type="button"
       onClick={() =>
         onSelect?.({
-          from: new Date("2025-06-10T00:00:00.000Z"),
-          to: new Date("2025-06-15T00:00:00.000Z"),
+          from: new Date(2025, 5, 10),
+          to: new Date(2025, 5, 15),
         })
       }
     >
@@ -67,8 +67,8 @@ const trip = {
   id: 42,
   ownerId: "user-1",
   name: "Summer holiday",
-  startDate: new Date("2025-06-01T00:00:00.000Z"),
-  endDate: new Date("2025-06-08T00:00:00.000Z"),
+  startDate: "2025-06-01",
+  endDate: "2025-06-08",
   createdAt: new Date("2025-01-01T00:00:00.000Z"),
   updatedAt: new Date("2025-01-01T00:00:00.000Z"),
 };
@@ -126,8 +126,8 @@ describe("UpdateTripDialog", () => {
     expect(mutationState.mutate).toHaveBeenCalledWith({
       id: 42,
       name: "Updated holiday",
-      from: "2025-06-10T00:00:00.000Z",
-      to: "2025-06-15T00:00:00.000Z",
+      from: "2025-06-10",
+      to: "2025-06-15",
     });
   });
 

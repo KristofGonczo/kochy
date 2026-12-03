@@ -13,7 +13,7 @@ jest.mock(
 
 jest.mock("next-intl/server", () => ({
   getFormatter: jest.fn(async () => ({
-    dateTime: (date: Date) => `formatted-${date.toISOString().slice(0, 10)}`,
+    dateTime: (date: Date) => `formatted-${date.getDate()}`,
   })),
 }));
 
@@ -21,8 +21,8 @@ const trip = {
   id: 42,
   ownerId: "owner-1",
   name: "Summer holiday",
-  startDate: new Date("2025-06-10T00:00:00.000Z"),
-  endDate: new Date("2025-06-15T00:00:00.000Z"),
+  startDate: "2025-06-10",
+  endDate: "2025-06-15",
   createdAt: new Date("2025-01-01T00:00:00.000Z"),
   updatedAt: new Date("2025-01-01T00:00:00.000Z"),
 };
@@ -40,13 +40,13 @@ describe("TripCard", () => {
         return element?.tagName === "SPAN" && text.trim() === "Start:";
       }),
     ).toBeInTheDocument();
-    expect(screen.getByText("formatted-2025-06-10")).toBeInTheDocument();
+    expect(screen.getByText("formatted-10")).toBeInTheDocument();
     expect(
       screen.getByText((text, element) => {
         return element?.tagName === "SPAN" && text.trim() === "End:";
       }),
     ).toBeInTheDocument();
-    expect(screen.getByText("formatted-2025-06-15")).toBeInTheDocument();
+    expect(screen.getByText("formatted-15")).toBeInTheDocument();
     expect(screen.getByTestId("trip-card-actions")).toHaveAttribute(
       "data-trip-id",
       "42",

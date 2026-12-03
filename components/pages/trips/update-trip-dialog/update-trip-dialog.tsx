@@ -14,6 +14,7 @@ import {
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import type { trip as tripSchema } from "@/db/schema";
+import { formatDateOnly, parseDateOnly } from "@/lib/date";
 import { useTRPC } from "@/trpc/client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { InferSelectModel } from "drizzle-orm";
@@ -32,8 +33,8 @@ const getFormValues = (
   trip: InferSelectModel<typeof tripSchema>,
 ): UpdateTripFormValues => ({
   name: trip.name,
-  from: new Date(trip.startDate),
-  to: new Date(trip.endDate),
+  from: parseDateOnly(trip.startDate),
+  to: parseDateOnly(trip.endDate),
 });
 
 const UpdateTripDialog = ({
@@ -76,8 +77,8 @@ const UpdateTripDialog = ({
     updateTrip.mutate({
       id: trip.id,
       name: formValues.name,
-      from: formValues.from.toISOString(),
-      to: formValues.to.toISOString(),
+      from: formatDateOnly(formValues.from),
+      to: formatDateOnly(formValues.to),
     });
   };
 

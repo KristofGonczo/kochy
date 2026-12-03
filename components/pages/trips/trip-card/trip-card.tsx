@@ -7,6 +7,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { trip as tripSchema } from "@/db/schema";
+import { parseDateOnly } from "@/lib/date";
 import { InferSelectModel } from "drizzle-orm";
 import { getFormatter } from "next-intl/server";
 import Link from "next/link";
@@ -33,11 +34,11 @@ const TripCard = async ({
       <CardContent className="space-y-2">
         <p>
           <span className="text-muted-foreground">Start: </span>
-          {formatter.dateTime(trip.startDate)}
+          {formatter.dateTime(parseDateOnly(trip.startDate))}
         </p>
         <p>
           <span className="text-muted-foreground">End: </span>
-          {formatter.dateTime(trip.endDate)}
+          {formatter.dateTime(parseDateOnly(trip.endDate))}
         </p>
       </CardContent>
     </Card>
