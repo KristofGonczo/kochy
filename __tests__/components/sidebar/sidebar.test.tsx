@@ -37,6 +37,27 @@ describe("Sidebar", () => {
     expect(document.querySelector('[data-slot="sidebar-footer"]')).toBeInTheDocument();
   });
 
+  it("renders the trips link with its label when expanded", () => {
+    renderWithProviders(<SidebarHarness />);
+
+    expect(screen.getByRole("link", { name: "Trips" })).toHaveAttribute(
+      "href",
+      "/trips",
+    );
+  });
+
+  it("keeps the trips link without its label when collapsed", () => {
+    renderWithProviders(<SidebarHarness initialOpen={false} />);
+
+    const content = document.querySelector<HTMLElement>(
+      '[data-slot="sidebar-content"]',
+    );
+    const link = content?.querySelector('a[href="/trips"]');
+
+    expect(link).toBeInTheDocument();
+    expect(content).not.toHaveTextContent("Trips");
+  });
+
   it("opens the user menu and shows the logout action", () => {
     renderWithProviders(<SidebarHarness />);
 
@@ -45,6 +66,10 @@ describe("Sidebar", () => {
     );
     expect(header).toBeInTheDocument();
     expect(header?.querySelector('[data-slot="avatar"]')).toBeInTheDocument();
+    expect(header).toHaveTextContent("Test User");
+    expect(header?.querySelector('[data-slot="avatar-fallback"]')).toHaveTextContent(
+      "T",
+    );
     expect(header).not.toBeNull();
     fireEvent.click(within(header as HTMLElement).getByRole("button"));
 
@@ -81,10 +106,12 @@ describe("Sidebar", () => {
       '[data-slot="sidebar-footer"]',
     );
     expect(footer).not.toBeNull();
-    const triggers = within(footer as HTMLElement).getAllByRole("combobox");
-    expect(triggers).toHaveLength(2);
-    expect(triggers[0]).toHaveTextContent("English");
-    expect(triggers[1]).toHaveTextContent("System");
+    expect(
+      within(footer as HTMLElement).getByRole("button", { name: "Language" }),
+    ).toHaveTextContent("English");
+    expect(
+      within(footer as HTMLElement).getByRole("button", { name: "Theme" }),
+    ).toHaveTextContent("System");
   });
 
   it("renders collapsed child controls", () => {
@@ -94,13 +121,11 @@ describe("Sidebar", () => {
       '[data-slot="sidebar-footer"]',
     );
     expect(footer).not.toBeNull();
-    const triggers = within(footer as HTMLElement).getAllByRole(
-      "combobox",
-    );
-    expect(triggers).toHaveLength(2);
-    for (const trigger of triggers) {
-      expect(trigger).not.toHaveTextContent("English");
-      expect(trigger).not.toHaveTextContent("System");
-    }
+    expect(
+      within(footer as HTMLElement).getByRole("button", { name: "Language" }),
+    ).toHaveTextContent("English");
+    expect(
+      within(footer as HTMLElement).getByRole("button", { name: "Theme" }),
+    ).toHaveTextContent("System");
   });
 });

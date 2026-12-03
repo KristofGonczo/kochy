@@ -1,4 +1,11 @@
 {
+  "Backend": {
+    "internalServerError": "Internal server error.",
+    "nameRequired": "Name is required.",
+    "fromRequired": "The start date is required.",
+    "toRequired": "The end date is required.",
+    "toBeforeFrom": "The end date cannot be before the start date."
+  },
   "Login": {
     "title": "Welcome back",
     "description": "Sign in to continue to Kochy.",
@@ -28,11 +35,54 @@
   "Sidebar": {
     "logOut": "Log out",
     "language": "Language",
-    "languageAuto": "Auto"
+    "languageAuto": "Auto",
+    "trips": "Trips"
   },
   "ThemeSwitch": {
+    "theme": "Theme",
     "light": "Light",
     "dark": "Dark",
     "system": "System"
+  },
+  "NoTrips": {
+    "noTripsYet": "No Trips Yet",
+    "noTripsDescription": "You haven't created any trips yet. Get started by creating your first trip.",
+    "createTrip": "Create Trip"
+  },
+  "Trips": {
+    "searchPlaceholder": "Search trips..."
+  },
+  "TripCardActions": {
+    "edit": "Edit",
+    "delete": "Delete"
+  },
+  "NewTrip": {
+    "open": "Create trip",
+    "title": "Create a trip",
+    "description": "Add the details for your trip.",
+    "name": "Name",
+    "dateRange": "Date",
+    "creating": "Creating...",
+    "create": "Create trip",
+    "cancel": "Cancel"
+  },
+  "UpdateTrip": {
+    "title": "Update trip",
+    "description": "Update the details for your trip.",
+    "name": "Name",
+    "dateRange": "Date",
+    "updating": "Updating...",
+    "update": "Save",
+    "cancel": "Cancel"
+  },
+  "DeleteTripDialog": {
+    "title": "Delete trip",
+    "description": "Are you sure you want to delete the trip: {tripName}? This action cannot be undone.",
+    "deleting": "Deleting...",
+    "delete": "Delete",
+    "cancel": "Cancel"
+  },
+  "DatePicker": {
+    "pickADate": "Pick a date"
   }
 }

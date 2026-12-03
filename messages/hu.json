@@ -1,4 +1,13 @@
 {
+  "Backend": {
+    "internalServerError": "Kiszolgáló hiba.",
+    "Trips": {
+      "nameRequired": "A név megadása kötelező.",
+      "fromRequired": "A kezdés dátumának megadása kötelező.",
+      "toRequired": "A befejezés dátumának megadása kötelező.",
+      "toBeforeFrom": "A befejezés dátuma nem lehet korábbi, mint a kezdés dátuma."
+    }
+  },
   "Login": {
     "title": "Üdv újra",
     "description": "Jelentkezz be a Kochy-ba.",
@@ -28,11 +37,54 @@
   "Sidebar": {
     "logOut": "Kijelentkezés",
     "language": "Nyelv",
-    "languageAuto": "Automatikus"
+    "languageAuto": "Automatikus",
+    "trips": "Utazások"
   },
   "ThemeSwitch": {
+    "theme": "Téma",
     "light": "Világos",
     "dark": "Sötét",
     "system": "Rendszer"
+  },
+  "NoTrips": {
+    "noTripsYet": "Még nincs utazás",
+    "noTripsDescription": "Még nem hoztál létre utazást. Kezdd azzal, hogy létrehozod az első utazásodat.",
+    "createTrip": "Utazás létrehozása"
+  },
+  "Trips": {
+    "searchPlaceholder": "Utazások keresése..."
+  },
+  "TripCardActions": {
+    "edit": "Szerkesztés",
+    "delete": "Törlés"
+  },
+  "NewTrip": {
+    "open": "Utazás létrehozása",
+    "title": "Utazás létrehozása",
+    "description": "Add meg az utazás részleteit.",
+    "name": "Név",
+    "dateRange": "Dátum",
+    "creating": "Létrehozás...",
+    "create": "Létrehozás",
+    "cancel": "Mégse"
+  },
+  "UpdateTrip": {
+    "title": "Utazás szerkesztése",
+    "description": "Módosítsd az utazás részleteit.",
+    "name": "Név",
+    "dateRange": "Dátum",
+    "updating": "Mentés...",
+    "update": "Metnés",
+    "cancel": "Mégse"
+  },
+  "DeleteTripDialog": {
+    "title": "Utazás törlése",
+    "description": "Biztosan törölni szeretnéd az utazást: {tripName}? Ez a művelet nem visszavonható.",
+    "deleting": "Törlés...",
+    "delete": "Törlés",
+    "cancel": "Mégse"
+  },
+  "DatePicker": {
+    "pickADate": "Válassz dátumot"
   }
 }
