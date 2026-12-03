@@ -1,11 +1,24 @@
 import { fireEvent, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { renderWithProviders } from "@/jest.setup";
+import { renderToString } from "react-dom/server";
+import { renderWithProviders, TestProviders } from "@/jest.setup";
 import { ThemeSwitch } from "@/components/theme-switch/theme-switch";
 
 describe("ThemeSwitch", () => {
   beforeEach(() => {
     window.localStorage.clear();
+  });
+
+  it("does not render the theme switch before the client mounts", () => {
+    window.localStorage.setItem("theme", "dark");
+
+    expect(
+      renderToString(
+        <TestProviders>
+          <ThemeSwitch />
+        </TestProviders>,
+      ),
+    ).toBe("");
   });
 
   it("renders the system theme by default", () => {
