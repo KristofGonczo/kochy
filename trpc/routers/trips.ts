@@ -1,10 +1,25 @@
 import { trip } from "@/db/schema";
+import { TRPCError } from "@trpc/server";
 import { desc, eq } from "drizzle-orm";
 import { InferSelectModel } from "drizzle-orm/table";
 import { z } from "zod";
 import { protectedProcedure } from "../init";
 
 export const tripsRouter = {
+  get: protectedProcedure
+    .input(z.object({ id: z.number().int().positive() }))
+    .query(
+      async ({ ctx, input }): Promise<InferSelectModel<typeof trip>> => {
+        const [foundTrip] = await ctx.runAsUser((tx) =>
+          tx.select().from(trip).where(eq(trip.id, input.id)).limit(1),
+        );
+
+        if (!foundTrip) {
+          throw new TRPCError({ code: "NOT_FOUND" });
+        }
+        return foundTrip;
+      },
+    ),
   list: protectedProcedure.query(
     async ({ ctx }): Promise<InferSelectModel<typeof trip>[]> => {
       const trips = await ctx.runAsUser((tx) =>
