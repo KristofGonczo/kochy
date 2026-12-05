@@ -52,6 +52,7 @@
     "createTrip": "Utazás létrehozása"
   },
   "Trips": {
+    "title": "Utazások",
     "searchPlaceholder": "Utazások keresése..."
   },
   "TripCardActions": {

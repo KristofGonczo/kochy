@@ -50,6 +50,7 @@
     "createTrip": "Create Trip"
   },
   "Trips": {
+    "title": "Trips",
     "searchPlaceholder": "Search trips..."
   },
   "TripCardActions": {

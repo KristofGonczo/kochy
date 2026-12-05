@@ -124,7 +124,27 @@
   body {
     @apply bg-background text-foreground;
   }
-  button:not(:disabled), [role="button"]:not(:disabled) {
+  h1 {
+    @apply font-heading mt-10 mb-4 text-4xl font-bold tracking-tight;
+  }
+  h2 {
+    @apply font-heading mt-8 mb-4 text-3xl font-semibold tracking-tight;
+  }
+  h3 {
+    @apply font-heading mt-6 mb-3 text-2xl font-semibold tracking-tight;
+  }
+  h4 {
+    @apply font-heading mt-5 mb-2 text-xl font-semibold tracking-tight;
+  }
+  h5 {
+    @apply font-heading mt-4 mb-2 text-lg font-semibold;
+  }
+  h6 {
+    @apply font-heading mt-3 mb-2 text-base font-semibold;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
     cursor: pointer;
   }
   html {
