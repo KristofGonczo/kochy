@@ -16,6 +16,7 @@ export default async function Page({
 }: {
   params: Promise<{ tripId: string }>;
 }) {
+  const formatter = await getFormatter();
   const { tripId } = await params;
   const trip = await caller.trips
     .get({ id: Number(tripId) })
@@ -24,17 +25,22 @@ export default async function Page({
       throw error;
     });
 
-  const formatter = await getFormatter();
   const days: { key: string; label: string }[] = [];
+  const startDate = parseDateOnly(trip.startDate);
   const endDate = parseDateOnly(trip.endDate);
-  const currentDate = parseDateOnly(trip.startDate);
 
-  while (currentDate <= endDate) {
-    days.push({
-      key: formatDateOnly(currentDate),
-      label: formatter.dateTime(currentDate),
+  while (startDate <= endDate) {
+    const formattedDate = formatter.dateTime(startDate, {
+      weekday: "long",
+      month: "long",
+      day: "numeric",
     });
-    currentDate.setDate(currentDate.getDate() + 1);
+
+    days.push({
+      key: formatDateOnly(startDate),
+      label: formattedDate.charAt(0).toUpperCase() + formattedDate.slice(1),
+    });
+    startDate.setDate(startDate.getDate() + 1);
   }
 
   return (
@@ -46,7 +52,7 @@ export default async function Page({
             Locations and routes for the whole trip will appear here.
           </p>
         </section>
-        {days.map((day, index) => (
+        {days.map((day) => (
           <Card key={day.key}>
             <CardContent>
               <Collapsible defaultOpen>
