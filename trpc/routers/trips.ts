@@ -71,21 +71,38 @@ export const tripsRouter = {
           message: "Trips.toBeforeFrom",
         }),
     )
-    .mutation(async ({ ctx, input }) => {
-      const [updatedTrip] = await ctx.runAsUser((tx) =>
-        tx
-          .update(trip)
-          .set({
-            name: input.name,
-            startDate: input.from,
-            endDate: input.to,
-          })
-          .where(eq(trip.id, input.id))
-          .returning(),
-      );
+    .mutation(async ({ ctx, input }) =>
+      ctx.runAsUser(async (tx) => {
+        try {
+          const [updatedTrip] = await tx
+            .update(trip)
+            .set({
+              name: input.name,
+              startDate: input.from,
+              endDate: input.to,
+            })
+            .where(eq(trip.id, input.id))
+            .returning();
 
-      return updatedTrip;
-    }),
+          return updatedTrip;
+        } catch (error) {
+          const errorCode =
+            typeof error === "object" && error !== null && "code" in error
+              ? error.code
+              : undefined;
+
+          if (errorCode === "23514") {
+            throw new TRPCError({
+              code: "BAD_REQUEST",
+              message: "Trips.dateRangeConflictsWithItems",
+              cause: error,
+            });
+          }
+
+          throw error;
+        }
+      }),
+    ),
   delete: protectedProcedure
     .input(z.object({ id: z.number().positive() }))
     .mutation(async ({ ctx, input }) => {

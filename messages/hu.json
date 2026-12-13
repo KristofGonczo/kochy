@@ -9,7 +9,8 @@
       "nameRequired": "A név megadása kötelező.",
       "fromRequired": "A kezdés dátumának megadása kötelező.",
       "toRequired": "A befejezés dátumának megadása kötelező.",
-      "toBeforeFrom": "A befejezés dátuma nem lehet korábbi, mint a kezdés dátuma."
+      "toBeforeFrom": "A befejezés dátuma nem lehet korábbi, mint a kezdés dátuma.",
+      "dateRangeConflictsWithItems": "Az utazás dátumai nem módosíthatók, mert egy programpont az új dátumtartományon kívülre esne."
     }
   },
   "Login": {

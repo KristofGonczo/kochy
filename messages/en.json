@@ -5,6 +5,9 @@
     "fromRequired": "The start date is required.",
     "toRequired": "The end date is required.",
     "toBeforeFrom": "The end date cannot be before the start date.",
+    "Trips": {
+      "dateRangeConflictsWithItems": "The trip dates cannot be changed because an itinerary item falls outside the new date range."
+    },
     "TripDetails": {
       "dateOutOfRange": "The itinerary item date must be within the trip date range.",
       "tripNotFound": "The trip could not be found."
