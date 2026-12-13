@@ -1,6 +1,7 @@
 import "@/app/globals.css";
 import "@testing-library/jest-dom";
 import { render } from "@testing-library/react";
+import { TextDecoder, TextEncoder } from "node:util";
 import { NextIntlClientProvider } from "next-intl";
 import {
   AppRouterContext,
@@ -9,6 +10,8 @@ import {
 import type { ReactElement, ReactNode } from "react";
 import * as React from "react";
 import messages from "./messages/en.json";
+
+Object.assign(globalThis, { TextDecoder, TextEncoder });
 
 jest.mock("next-intl/server", () => ({
   getFormatter: jest.fn(async () => ({

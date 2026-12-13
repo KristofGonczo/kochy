@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { eq } from "drizzle-orm";
 import { InferSelectModel } from "drizzle-orm/table";
+import { DatabaseError } from "pg";
 import { tripDetail } from "@/db/schema";
 import { createCallerFactory } from "@/trpc/init";
 import { appRouter } from "@/trpc/routers/_app";
@@ -11,7 +12,15 @@ const mockSelect = jest.fn(() => ({ from: mockFrom }));
 const mockReturning = jest.fn();
 const mockValues = jest.fn(() => ({ returning: mockReturning }));
 const mockInsert = jest.fn(() => ({ values: mockValues }));
-const mockTransaction = { select: mockSelect, insert: mockInsert };
+const mockUpdateReturning = jest.fn();
+const mockUpdateWhere = jest.fn(() => ({ returning: mockUpdateReturning }));
+const mockUpdateSet = jest.fn(() => ({ where: mockUpdateWhere }));
+const mockUpdate = jest.fn(() => ({ set: mockUpdateSet }));
+const mockTransaction = {
+  select: mockSelect,
+  insert: mockInsert,
+  update: mockUpdate,
+};
 
 jest.mock("@/lib/auth", () => ({
   auth: { api: { getSession: jest.fn() } },
@@ -25,6 +34,9 @@ jest.mock("@/db/rls", () => ({
 }));
 
 type TripDetail = InferSelectModel<typeof tripDetail>;
+
+const createDatabaseError = (message: string, code: string) =>
+  Object.assign(new DatabaseError(message, 0, "error"), { code });
 
 const details: TripDetail[] = [
   {
@@ -139,9 +151,7 @@ describe("tripDetails.create", () => {
   });
 
   it("maps an out-of-range database error to BAD_REQUEST and preserves its cause", async () => {
-    const databaseError = Object.assign(new Error("Date outside trip"), {
-      code: "23514",
-    });
+    const databaseError = createDatabaseError("Date outside trip", "23514");
     mockReturning.mockRejectedValue(databaseError);
     const caller = await createCaller();
 
@@ -161,9 +171,7 @@ describe("tripDetails.create", () => {
   });
 
   it("maps a missing-trip database error to NOT_FOUND and preserves its cause", async () => {
-    const databaseError = Object.assign(new Error("Trip not found"), {
-      code: "23503",
-    });
+    const databaseError = createDatabaseError("Trip not found", "23503");
     mockReturning.mockRejectedValue(databaseError);
     const caller = await createCaller();
 
@@ -182,9 +190,7 @@ describe("tripDetails.create", () => {
   });
 
   it("propagates unrelated database errors", async () => {
-    const databaseError = Object.assign(new Error("Unexpected database error"), {
-      code: "08006",
-    });
+    const databaseError = createDatabaseError("Unexpected database error", "08006");
     mockReturning.mockRejectedValue(databaseError);
     const caller = await createCaller();
 
@@ -196,6 +202,99 @@ describe("tripDetails.create", () => {
       }),
     ).rejects.toMatchObject({
       code: "INTERNAL_SERVER_ERROR",
+      cause: databaseError,
+    });
+  });
+});
+
+describe("tripDetails.update", () => {
+  const updatedDetail: TripDetail = {
+    id: 4,
+    tripId: 7,
+    date: "2026-07-10",
+    type: "NOTE",
+    data: { text: "Updated note" },
+    createdAt: new Date("2026-01-04T00:00:00Z"),
+    updatedAt: new Date("2026-01-05T00:00:00Z"),
+  };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockUpdateReturning.mockResolvedValue([updatedDetail]);
+  });
+
+  it("updates and returns a detail using the create fields", async () => {
+    const caller = await createCaller();
+    const input = {
+      id: 4,
+      tripId: 7,
+      date: "2026-07-10",
+      type: "NOTE" as const,
+      data: { text: "Updated note" },
+    };
+
+    await expect(caller.tripDetails.update(input)).resolves.toEqual(
+      updatedDetail,
+    );
+    expect(mockUpdate).toHaveBeenCalledWith(tripDetail);
+    expect(mockUpdateSet).toHaveBeenCalledWith({
+      tripId: input.tripId,
+      date: input.date,
+      type: input.type,
+      data: input.data,
+    });
+    expect(mockUpdateWhere).toHaveBeenCalledWith(eq(tripDetail.id, input.id));
+  });
+
+  it("returns NOT_FOUND when the detail does not exist", async () => {
+    mockUpdateReturning.mockResolvedValue([]);
+    const caller = await createCaller();
+
+    await expect(
+      caller.tripDetails.update({
+        id: 999,
+        tripId: 7,
+        type: "NOTE",
+        data: { text: "Unknown detail" },
+      }),
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
+  });
+
+  it("maps an out-of-range database error to BAD_REQUEST and preserves its cause", async () => {
+    const databaseError = createDatabaseError("Date outside trip", "23514");
+    mockUpdateReturning.mockRejectedValue(databaseError);
+    const caller = await createCaller();
+
+    await expect(
+      caller.tripDetails.update({
+        id: 4,
+        tripId: 7,
+        date: "2026-07-16",
+        type: "NOTE",
+        data: { text: "Out of range" },
+      }),
+    ).rejects.toMatchObject({
+      code: "BAD_REQUEST",
+      message: "TripDetails.dateOutOfRange",
+      cause: databaseError,
+    });
+  });
+
+  it("maps a missing-trip database error to NOT_FOUND and preserves its cause", async () => {
+    const databaseError = createDatabaseError("Trip not found", "23503");
+    mockUpdateReturning.mockRejectedValue(databaseError);
+    const caller = await createCaller();
+
+    await expect(
+      caller.tripDetails.update({
+        id: 4,
+        tripId: 999,
+        type: "NOTE",
+        data: { text: "Unknown trip" },
+      }),
+    ).rejects.toMatchObject({
+      code: "NOT_FOUND",
+      message: "TripDetails.tripNotFound",
       cause: databaseError,
     });
   });

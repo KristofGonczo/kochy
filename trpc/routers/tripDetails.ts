@@ -2,10 +2,33 @@ import { tripDetail, tripDetailType } from "@/db/schema";
 import { TRPCError } from "@trpc/server";
 import { eq } from "drizzle-orm";
 import { InferSelectModel } from "drizzle-orm/table";
+import { DatabaseError } from "pg";
 import { z } from "zod";
 import { protectedProcedure } from "../init";
 
 type TripDetail = InferSelectModel<typeof tripDetail>;
+
+const throwTripDetailDatabaseError = (error: unknown): never => {
+  const errorCode = error instanceof DatabaseError ? error.code : undefined;
+
+  if (errorCode === "23514") {
+    throw new TRPCError({
+      code: "BAD_REQUEST",
+      message: "TripDetails.dateOutOfRange",
+      cause: error,
+    });
+  }
+
+  if (errorCode === "23503") {
+    throw new TRPCError({
+      code: "NOT_FOUND",
+      message: "TripDetails.tripNotFound",
+      cause: error,
+    });
+  }
+
+  throw error;
+};
 
 const detailInput = z.object({
   tripId: z.number().int().positive(),
@@ -46,36 +69,33 @@ export const tripDetailsRouter = {
 
           return createdDetail;
         } catch (error) {
-          const errorCode =
-            typeof error === "object" && error !== null && "code" in error
-              ? error.code
-              : undefined;
-
-          if (errorCode === "23514") {
-            throw new TRPCError({
-              code: "BAD_REQUEST",
-              message: "TripDetails.dateOutOfRange",
-              cause: error,
-            });
-          }
-
-          if (errorCode === "23503") {
-            throw new TRPCError({
-              code: "NOT_FOUND",
-              message: "TripDetails.tripNotFound",
-              cause: error,
-            });
-          }
-
-          throw error;
+          throwTripDetailDatabaseError(error);
         }
       }),
     ),
   update: protectedProcedure
     .input(detailInput.extend({ id: z.number().int().positive() }))
-    .mutation(({ input }) => {
-      console.log(input);
-    }),
+    .mutation(async ({ ctx, input }) =>
+      ctx.runAsUser(async (tx) => {
+        const { id, ...values } = input;
+
+        try {
+          const [updatedDetail] = await tx
+            .update(tripDetail)
+            .set(values)
+            .where(eq(tripDetail.id, id))
+            .returning();
+
+          if (!updatedDetail) {
+            throw new TRPCError({ code: "NOT_FOUND" });
+          }
+
+          return updatedDetail;
+        } catch (error) {
+          throwTripDetailDatabaseError(error);
+        }
+      }),
+    ),
   delete: protectedProcedure
     .input(z.object({ id: z.number().int().positive() }))
     .mutation(({ input }) => {
