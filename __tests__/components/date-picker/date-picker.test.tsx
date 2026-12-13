@@ -24,6 +24,11 @@ function renderDatePicker(element: ReactNode) {
   );
 }
 
+function getFormData() {
+  const form = screen.getByRole("form", { name: "Trip" }) as HTMLFormElement;
+  return new FormData(form);
+}
+
 describe("DatePicker", () => {
   it("renders the translated default placeholder when no date is selected", () => {
     renderDatePicker(<DatePicker mode="single" />);
@@ -44,11 +49,18 @@ describe("DatePicker", () => {
 
   it("renders the selected date for single selection", () => {
     renderDatePicker(
-      <DatePicker mode="single" selected={new Date(Date.UTC(2024, 0, 15))} />,
+      <form aria-label="Trip">
+        <DatePicker
+          mode="single"
+          name="date"
+          selected={new Date(2024, 0, 15, 12)}
+        />
+      </form>,
     );
 
     const trigger = screen.getByRole("button", { name: "1/15/2024" });
     expect(trigger).toHaveAttribute("data-empty", "false");
+    expect(getFormData().get("date")).toBe("2024-01-15");
   });
 
   it("renders the first selected date for multiple selection", () => {
@@ -94,11 +106,14 @@ describe("DatePicker", () => {
     const user = userEvent.setup();
     const onSelect = jest.fn();
     renderDatePicker(
-      <DatePicker
-        mode="single"
-        defaultMonth={new Date(2024, 0, 1)}
-        onSelect={onSelect}
-      />,
+      <form aria-label="Trip">
+        <DatePicker
+          mode="single"
+          name="date"
+          defaultMonth={new Date(2024, 0, 1)}
+          onSelect={onSelect}
+        />
+      </form>,
     );
 
     await user.click(screen.getByRole("button", { name: "Pick a date" }));
@@ -114,5 +129,61 @@ describe("DatePicker", () => {
       expect.any(Object),
       expect.any(Object),
     );
+    expect(
+      screen.getByRole("button", { name: /\d+\/\d+\/2024/ }),
+    ).toHaveAttribute("data-empty", "false");
+    expect(getFormData().get("date")).toBe("2024-01-15");
+  });
+
+  it("stores an uncontrolled date range internally", async () => {
+    const user = userEvent.setup();
+    renderDatePicker(
+      <form aria-label="Trip">
+        <DatePicker
+          mode="range"
+          name="trip"
+          defaultMonth={new Date(2024, 0, 1)}
+        />
+      </form>,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Pick a date" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: /January 15th, 2024/ }),
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: /January 20th, 2024/ }),
+    );
+
+    expect(
+      screen.getByRole("button", {
+        name: /\d+\/\d+\/2024 - \d+\/\d+\/2024/,
+      }),
+    ).toHaveAttribute("data-empty", "false");
+    expect(getFormData().get("tripFrom")).toBe("2024-01-15");
+    expect(getFormData().get("tripTo")).toBe("2024-01-20");
+  });
+
+  it("stores uncontrolled multiple dates internally", async () => {
+    const user = userEvent.setup();
+    renderDatePicker(
+      <form aria-label="Trip">
+        <DatePicker
+          mode="multiple"
+          name="dates"
+          defaultMonth={new Date(2024, 0, 1)}
+        />
+      </form>,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Pick a date" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: /January 15th, 2024/ }),
+    );
+
+    expect(
+      screen.getByRole("button", { name: /\d+\/\d+\/2024/ }),
+    ).toHaveAttribute("data-empty", "false");
+    expect(getFormData().getAll("dates")).toEqual(["2024-01-15"]);
   });
 });
