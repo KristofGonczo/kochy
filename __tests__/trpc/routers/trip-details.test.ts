@@ -1,14 +1,23 @@
 import { getTranslations } from "next-intl/server";
 import { eq } from "drizzle-orm";
 import { InferSelectModel } from "drizzle-orm/table";
-import { tripDetail } from "@/db/schema";
+import { trip, tripDetail } from "@/db/schema";
 import { createCallerFactory } from "@/trpc/init";
 import { appRouter } from "@/trpc/routers/_app";
 
-const mockWhere = jest.fn();
-const mockFrom = jest.fn(() => ({ where: mockWhere }));
+const mockTripLimit = jest.fn();
+const mockTripWhere = jest.fn(() => ({ limit: mockTripLimit }));
+const mockDetailsWhere = jest.fn();
+const mockFrom = jest.fn((table: typeof trip | typeof tripDetail) =>
+  table === trip
+    ? { where: mockTripWhere }
+    : { where: mockDetailsWhere },
+);
 const mockSelect = jest.fn(() => ({ from: mockFrom }));
-const mockTransaction = { select: mockSelect };
+const mockReturning = jest.fn();
+const mockValues = jest.fn(() => ({ returning: mockReturning }));
+const mockInsert = jest.fn(() => ({ values: mockValues }));
+const mockTransaction = { select: mockSelect, insert: mockInsert };
 
 jest.mock("@/lib/auth", () => ({
   auth: { api: { getSession: jest.fn() } },
@@ -53,32 +62,116 @@ const details: TripDetail[] = [
   },
 ];
 
+const createCaller = async () =>
+  createCallerFactory(appRouter)({
+    user: {
+      id: "user-1",
+      name: "Test User",
+      email: "test@example.com",
+      emailVerified: true,
+      image: null,
+      createdAt: new Date("2026-01-01T00:00:00Z"),
+      updatedAt: new Date("2026-01-01T00:00:00Z"),
+    },
+    t: await getTranslations("Backend"),
+  });
+
 describe("tripDetails.list", () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockWhere.mockResolvedValue(details);
+    mockDetailsWhere.mockResolvedValue(details);
   });
 
   it("filters by trip and groups records by date with undated records separately", async () => {
-    const caller = createCallerFactory(appRouter)({
-      user: {
-        id: "user-1",
-        name: "Test User",
-        email: "test@example.com",
-        emailVerified: true,
-        image: null,
-        createdAt: new Date("2026-01-01T00:00:00Z"),
-        updatedAt: new Date("2026-01-01T00:00:00Z"),
-      },
-      t: await getTranslations("Backend"),
-    });
+    const caller = await createCaller();
 
     const result = await caller.tripDetails.list({ tripId: 7 });
 
-    expect(mockWhere).toHaveBeenCalledWith(eq(tripDetail.tripId, 7));
+    expect(mockDetailsWhere).toHaveBeenCalledWith(eq(tripDetail.tripId, 7));
     expect(result).toEqual({
       byDate: { "2026-07-12": [details[0], details[1]] },
       undated: [details[2]],
     });
+  });
+});
+
+describe("tripDetails.create", () => {
+  const createdDetail: TripDetail = {
+    id: 4,
+    tripId: 7,
+    date: "2026-07-10",
+    type: "NOTE",
+    data: { text: "Created note" },
+    createdAt: new Date("2026-01-04T00:00:00Z"),
+    updatedAt: new Date("2026-01-04T00:00:00Z"),
+  };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockTripLimit.mockResolvedValue([
+      { startDate: "2026-07-10", endDate: "2026-07-15" },
+    ]);
+    mockReturning.mockResolvedValue([createdDetail]);
+  });
+
+  it("creates and returns a detail dated on the trip start date", async () => {
+    const caller = await createCaller();
+    const input = {
+      tripId: 7,
+      date: "2026-07-10",
+      type: "NOTE" as const,
+      data: { text: "Created note" },
+    };
+
+    await expect(caller.tripDetails.create(input)).resolves.toEqual(
+      createdDetail,
+    );
+    expect(mockTripWhere).toHaveBeenCalledWith(eq(trip.id, input.tripId));
+    expect(mockInsert).toHaveBeenCalledWith(tripDetail);
+    expect(mockValues).toHaveBeenCalledWith(input);
+  });
+
+  it("allows trip-wide details with null or omitted dates", async () => {
+    const caller = await createCaller();
+    const baseInput = {
+      tripId: 7,
+      type: "NOTE" as const,
+      data: { text: "Trip-wide note" },
+    };
+
+    await expect(
+      caller.tripDetails.create({ ...baseInput, date: null }),
+    ).resolves.toEqual(createdDetail);
+    await expect(caller.tripDetails.create(baseInput)).resolves.toEqual(
+      createdDetail,
+    );
+  });
+
+  it("returns NOT_FOUND when the trip does not exist", async () => {
+    mockTripLimit.mockResolvedValue([]);
+    const caller = await createCaller();
+
+    await expect(
+      caller.tripDetails.create({
+        tripId: 7,
+        type: "NOTE",
+        data: { text: "Unknown trip" },
+      }),
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
+    expect(mockInsert).not.toHaveBeenCalled();
+  });
+
+  it("rejects a date outside the trip's date range", async () => {
+    const caller = await createCaller();
+
+    await expect(
+      caller.tripDetails.create({
+        tripId: 7,
+        date: "2026-07-16",
+        type: "NOTE",
+        data: { text: "Out of range" },
+      }),
+    ).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    expect(mockInsert).not.toHaveBeenCalled();
   });
 });

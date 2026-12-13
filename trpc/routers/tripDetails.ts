@@ -1,4 +1,5 @@
-import { tripDetail, tripDetailType } from "@/db/schema";
+import { trip, tripDetail, tripDetailType } from "@/db/schema";
+import { TRPCError } from "@trpc/server";
 import { eq } from "drizzle-orm";
 import { InferSelectModel } from "drizzle-orm/table";
 import { z } from "zod";
@@ -33,9 +34,35 @@ export const tripDetailsRouter = {
 
       return { byDate, undated };
     }),
-  create: protectedProcedure.input(detailInput).mutation(({ input }) => {
-    console.log(input);
-  }),
+  create: protectedProcedure
+    .input(detailInput)
+    .mutation(async ({ ctx, input }) =>
+      ctx.runAsUser(async (tx) => {
+        const [foundTrip] = await tx
+          .select({ startDate: trip.startDate, endDate: trip.endDate })
+          .from(trip)
+          .where(eq(trip.id, input.tripId))
+          .limit(1);
+
+        if (!foundTrip) {
+          throw new TRPCError({ code: "NOT_FOUND" });
+        }
+
+        if (
+          input.date &&
+          (input.date < foundTrip.startDate || input.date > foundTrip.endDate)
+        ) {
+          throw new TRPCError({ code: "BAD_REQUEST" });
+        }
+
+        const [createdDetail] = await tx
+          .insert(tripDetail)
+          .values(input)
+          .returning();
+
+        return createdDetail;
+      }),
+    ),
   update: protectedProcedure
     .input(detailInput.extend({ id: z.number().int().positive() }))
     .mutation(({ input }) => {
