@@ -3,12 +3,17 @@ import { renderWithProviders } from "@/jest.setup";
 import { caller } from "@/trpc/server";
 import { TRPCError } from "@trpc/server";
 import { screen } from "@testing-library/react";
+import { InferSelectModel } from "drizzle-orm/table";
+import { tripDetail } from "@/db/schema";
 import { notFound } from "next/navigation";
 
 jest.mock("@/trpc/server", () => ({
   caller: {
     trips: {
       get: jest.fn(),
+    },
+    tripDetails: {
+      list: jest.fn(),
     },
   },
 }));
@@ -20,14 +25,30 @@ jest.mock("next/navigation", () => ({
 }));
 
 const getTripMock = jest.mocked(caller.trips.get);
+const listTripDetailsMock = jest.mocked(caller.tripDetails.list);
 const notFoundMock = jest.mocked(notFound);
+
+const createTripDetail = (
+  id: number,
+  date: string | null,
+  text: string,
+): InferSelectModel<typeof tripDetail> => ({
+  id,
+  tripId: 42,
+  date,
+  type: "NOTE",
+  data: { text },
+  createdAt: new Date("2026-01-01"),
+  updatedAt: new Date("2026-01-01"),
+});
 
 describe("Trip details page", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    listTripDetailsMock.mockResolvedValue({ byDate: {}, undated: [] });
   });
 
-  it("loads the requested trip and renders its name and each trip day", async () => {
+  it("loads the trip details and renders general and date-specific details", async () => {
     getTripMock.mockResolvedValue({
       id: 42,
       ownerId: "user-1",
@@ -37,18 +58,35 @@ describe("Trip details page", () => {
       createdAt: new Date("2026-01-01"),
       updatedAt: new Date("2026-01-01"),
     });
+    listTripDetailsMock.mockResolvedValue({
+      byDate: {
+        "2026-05-12": [createTripDetail(1, "2026-05-12", "Tuesday detail")],
+      },
+      undated: [createTripDetail(2, null, "Trip-wide detail")],
+    });
 
     renderWithProviders(
       await Page({ params: Promise.resolve({ tripId: "42" }) }),
     );
 
     expect(getTripMock).toHaveBeenCalledWith({ id: 42 });
+    expect(listTripDetailsMock).toHaveBeenCalledWith({ tripId: 42 });
     expect(
       screen.getByRole("heading", { name: "Lisbon", level: 1 }),
     ).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "General details" })).toBeInTheDocument();
+    expect(screen.getByText(/"Trip-wide detail"/)).toBeInTheDocument();
+
+    const tuesdayContent = screen
+      .getByText(/"Tuesday detail"/)
+      .closest('[data-slot="collapsible"]');
+    expect(tuesdayContent).toHaveTextContent("Tuesday, May 12");
+    expect(tuesdayContent).not.toHaveTextContent("Trip-wide detail");
+
     expect(
       screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent),
     ).toEqual([
+      "General details",
       "Sunday, May 10",
       "Monday, May 11",
       "Tuesday, May 12",

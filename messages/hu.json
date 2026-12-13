@@ -60,6 +60,13 @@
     "title": "Utazások",
     "searchPlaceholder": "Utazások keresése..."
   },
+  "Trip": {
+    "tripWideEmpty": "Ehhez az utazáshoz még nincsenek általános részletek hozzáadva.",
+    "dayEmpty": "Ehhez a naphoz még nincsenek programpontok hozzáadva."
+  },
+  "TripDetails": {
+    "addItineraryItem": "Programpont hozzáadása"
+  },
   "TripCardActions": {
     "edit": "Szerkesztés",
     "delete": "Törlés"

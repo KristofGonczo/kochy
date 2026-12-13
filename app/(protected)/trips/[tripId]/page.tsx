@@ -1,3 +1,4 @@
+import TripDetails from "@/components/pages/trips/trip-details/trip-details";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   Collapsible,
@@ -8,7 +9,7 @@ import { formatDateOnly, parseDateOnly } from "@/lib/date";
 import { caller } from "@/trpc/server";
 import { TRPCError } from "@trpc/server";
 import { ChevronDown } from "lucide-react";
-import { getFormatter } from "next-intl/server";
+import { getFormatter, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 
 export default async function Page({
@@ -17,13 +18,16 @@ export default async function Page({
   params: Promise<{ tripId: string }>;
 }) {
   const formatter = await getFormatter();
+  const t = await getTranslations("Trip");
   const { tripId } = await params;
+
   const trip = await caller.trips
     .get({ id: Number(tripId) })
     .catch((error: unknown) => {
       if (error instanceof TRPCError && error.code === "NOT_FOUND") notFound();
       throw error;
     });
+  const tripDetails = await caller.tripDetails.list({ tripId: trip.id });
 
   const days: { key: string; label: string }[] = [];
   const startDate = parseDateOnly(trip.startDate);
@@ -48,9 +52,10 @@ export default async function Page({
       <h1>{trip.name}</h1>
       <div className="flex flex-col gap-2">
         <section>
-          <p className="text-muted-foreground">
-            Locations and routes for the whole trip will appear here.
-          </p>
+          <TripDetails
+            tripDetails={tripDetails.undated}
+            emptyMessage={t("tripWideEmpty")}
+          />
         </section>
         {days.map((day) => (
           <Card key={day.key}>
@@ -60,10 +65,11 @@ export default async function Page({
                   <h2 className="mt-0 mb-0">{day.label}</h2>
                   <ChevronDown className="h-8 w-8" />
                 </CollapsibleTrigger>
-                <CollapsibleContent>
-                  <p className="text-muted-foreground">
-                    Locations and routes for this day will appear here.
-                  </p>
+                <CollapsibleContent className="mt-2">
+                  <TripDetails
+                    tripDetails={tripDetails.byDate[day.key] ?? []}
+                    emptyMessage={t("dayEmpty")}
+                  />
                 </CollapsibleContent>
               </Collapsible>
             </CardContent>

@@ -60,6 +60,13 @@
     "title": "Trips",
     "searchPlaceholder": "Search trips..."
   },
+  "Trip": {
+    "tripWideEmpty": "No general details have been added to this trip yet.",
+    "dayEmpty": "No itinerary items have been added for this day yet."
+  },
+  "TripDetails": {
+    "addItineraryItem": "Add itinerary item"
+  },
   "TripCardActions": {
     "edit": "Edit",
     "delete": "Delete"
