@@ -1,6 +1,10 @@
 {
   "Backend": {
     "internalServerError": "Kiszolgáló hiba.",
+    "TripDetails": {
+      "dateOutOfRange": "A programpont dátumának az utazás időtartományába kell esnie.",
+      "tripNotFound": "Az utazás nem található."
+    },
     "Trips": {
       "nameRequired": "A név megadása kötelező.",
       "fromRequired": "A kezdés dátumának megadása kötelező.",

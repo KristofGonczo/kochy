@@ -1,4 +1,4 @@
-import { trip, tripDetail, tripDetailType } from "@/db/schema";
+import { tripDetail, tripDetailType } from "@/db/schema";
 import { TRPCError } from "@trpc/server";
 import { eq } from "drizzle-orm";
 import { InferSelectModel } from "drizzle-orm/table";
@@ -38,29 +38,37 @@ export const tripDetailsRouter = {
     .input(detailInput)
     .mutation(async ({ ctx, input }) =>
       ctx.runAsUser(async (tx) => {
-        const [foundTrip] = await tx
-          .select({ startDate: trip.startDate, endDate: trip.endDate })
-          .from(trip)
-          .where(eq(trip.id, input.tripId))
-          .limit(1);
+        try {
+          const [createdDetail] = await tx
+            .insert(tripDetail)
+            .values(input)
+            .returning();
 
-        if (!foundTrip) {
-          throw new TRPCError({ code: "NOT_FOUND" });
+          return createdDetail;
+        } catch (error) {
+          const errorCode =
+            typeof error === "object" && error !== null && "code" in error
+              ? error.code
+              : undefined;
+
+          if (errorCode === "23514") {
+            throw new TRPCError({
+              code: "BAD_REQUEST",
+              message: "TripDetails.dateOutOfRange",
+              cause: error,
+            });
+          }
+
+          if (errorCode === "23503") {
+            throw new TRPCError({
+              code: "NOT_FOUND",
+              message: "TripDetails.tripNotFound",
+              cause: error,
+            });
+          }
+
+          throw error;
         }
-
-        if (
-          input.date &&
-          (input.date < foundTrip.startDate || input.date > foundTrip.endDate)
-        ) {
-          throw new TRPCError({ code: "BAD_REQUEST" });
-        }
-
-        const [createdDetail] = await tx
-          .insert(tripDetail)
-          .values(input)
-          .returning();
-
-        return createdDetail;
       }),
     ),
   update: protectedProcedure

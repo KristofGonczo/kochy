@@ -1,18 +1,12 @@
 import { getTranslations } from "next-intl/server";
 import { eq } from "drizzle-orm";
 import { InferSelectModel } from "drizzle-orm/table";
-import { trip, tripDetail } from "@/db/schema";
+import { tripDetail } from "@/db/schema";
 import { createCallerFactory } from "@/trpc/init";
 import { appRouter } from "@/trpc/routers/_app";
 
-const mockTripLimit = jest.fn();
-const mockTripWhere = jest.fn(() => ({ limit: mockTripLimit }));
 const mockDetailsWhere = jest.fn();
-const mockFrom = jest.fn((table: typeof trip | typeof tripDetail) =>
-  table === trip
-    ? { where: mockTripWhere }
-    : { where: mockDetailsWhere },
-);
+const mockFrom = jest.fn(() => ({ where: mockDetailsWhere }));
 const mockSelect = jest.fn(() => ({ from: mockFrom }));
 const mockReturning = jest.fn();
 const mockValues = jest.fn(() => ({ returning: mockReturning }));
@@ -108,9 +102,6 @@ describe("tripDetails.create", () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    mockTripLimit.mockResolvedValue([
-      { startDate: "2026-07-10", endDate: "2026-07-15" },
-    ]);
     mockReturning.mockResolvedValue([createdDetail]);
   });
 
@@ -126,7 +117,7 @@ describe("tripDetails.create", () => {
     await expect(caller.tripDetails.create(input)).resolves.toEqual(
       createdDetail,
     );
-    expect(mockTripWhere).toHaveBeenCalledWith(eq(trip.id, input.tripId));
+    expect(mockSelect).not.toHaveBeenCalled();
     expect(mockInsert).toHaveBeenCalledWith(tripDetail);
     expect(mockValues).toHaveBeenCalledWith(input);
   });
@@ -147,21 +138,11 @@ describe("tripDetails.create", () => {
     );
   });
 
-  it("returns NOT_FOUND when the trip does not exist", async () => {
-    mockTripLimit.mockResolvedValue([]);
-    const caller = await createCaller();
-
-    await expect(
-      caller.tripDetails.create({
-        tripId: 7,
-        type: "NOTE",
-        data: { text: "Unknown trip" },
-      }),
-    ).rejects.toMatchObject({ code: "NOT_FOUND" });
-    expect(mockInsert).not.toHaveBeenCalled();
-  });
-
-  it("rejects a date outside the trip's date range", async () => {
+  it("maps an out-of-range database error to BAD_REQUEST and preserves its cause", async () => {
+    const databaseError = Object.assign(new Error("Date outside trip"), {
+      code: "23514",
+    });
+    mockReturning.mockRejectedValue(databaseError);
     const caller = await createCaller();
 
     await expect(
@@ -171,7 +152,51 @@ describe("tripDetails.create", () => {
         type: "NOTE",
         data: { text: "Out of range" },
       }),
-    ).rejects.toMatchObject({ code: "BAD_REQUEST" });
-    expect(mockInsert).not.toHaveBeenCalled();
+    ).rejects.toMatchObject({
+      code: "BAD_REQUEST",
+      message: "TripDetails.dateOutOfRange",
+      cause: databaseError,
+    });
+    expect(mockInsert).toHaveBeenCalledWith(tripDetail);
+  });
+
+  it("maps a missing-trip database error to NOT_FOUND and preserves its cause", async () => {
+    const databaseError = Object.assign(new Error("Trip not found"), {
+      code: "23503",
+    });
+    mockReturning.mockRejectedValue(databaseError);
+    const caller = await createCaller();
+
+    await expect(
+      caller.tripDetails.create({
+        tripId: 999,
+        type: "NOTE",
+        data: { text: "Unknown trip" },
+      }),
+    ).rejects.toMatchObject({
+      code: "NOT_FOUND",
+      message: "TripDetails.tripNotFound",
+      cause: databaseError,
+    });
+    expect(mockInsert).toHaveBeenCalledWith(tripDetail);
+  });
+
+  it("propagates unrelated database errors", async () => {
+    const databaseError = Object.assign(new Error("Unexpected database error"), {
+      code: "08006",
+    });
+    mockReturning.mockRejectedValue(databaseError);
+    const caller = await createCaller();
+
+    await expect(
+      caller.tripDetails.create({
+        tripId: 7,
+        type: "NOTE",
+        data: { text: "Database failure" },
+      }),
+    ).rejects.toMatchObject({
+      code: "INTERNAL_SERVER_ERROR",
+      cause: databaseError,
+    });
   });
 });

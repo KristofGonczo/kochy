@@ -4,7 +4,11 @@
     "nameRequired": "Name is required.",
     "fromRequired": "The start date is required.",
     "toRequired": "The end date is required.",
-    "toBeforeFrom": "The end date cannot be before the start date."
+    "toBeforeFrom": "The end date cannot be before the start date.",
+    "TripDetails": {
+      "dateOutOfRange": "The itinerary item date must be within the trip date range.",
+      "tripNotFound": "The trip could not be found."
+    }
   },
   "Login": {
     "title": "Welcome back",
