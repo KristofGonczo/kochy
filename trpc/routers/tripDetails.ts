@@ -97,8 +97,10 @@ export const tripDetailsRouter = {
       }),
     ),
   delete: protectedProcedure
-    .input(z.object({ id: z.number().int().positive() }))
-    .mutation(({ input }) => {
-      console.log(input);
-    }),
+    .input(z.object({ id: z.number().positive() }))
+    .mutation(async ({ ctx, input }) =>
+      ctx.runAsUser((tx) =>
+        tx.delete(tripDetail).where(eq(tripDetail.id, input.id)),
+      ),
+    ),
 };

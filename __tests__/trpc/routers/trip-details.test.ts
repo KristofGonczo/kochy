@@ -16,10 +16,13 @@ const mockUpdateReturning = jest.fn();
 const mockUpdateWhere = jest.fn(() => ({ returning: mockUpdateReturning }));
 const mockUpdateSet = jest.fn(() => ({ where: mockUpdateWhere }));
 const mockUpdate = jest.fn(() => ({ set: mockUpdateSet }));
+const mockDeleteWhere = jest.fn();
+const mockDelete = jest.fn(() => ({ where: mockDeleteWhere }));
 const mockTransaction = {
   select: mockSelect,
   insert: mockInsert,
   update: mockUpdate,
+  delete: mockDelete,
 };
 
 jest.mock("@/lib/auth", () => ({
@@ -297,5 +300,24 @@ describe("tripDetails.update", () => {
       message: "TripDetails.tripNotFound",
       cause: databaseError,
     });
+  });
+});
+
+describe("tripDetails.delete", () => {
+  const deleteResult = [{ id: 1 }];
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockDeleteWhere.mockResolvedValue(deleteResult);
+  });
+
+  it("deletes by ID and returns the database result", async () => {
+    const caller = await createCaller();
+
+    await expect(caller.tripDetails.delete({ id: 1 })).resolves.toEqual(
+      deleteResult,
+    );
+    expect(mockDelete).toHaveBeenCalledWith(tripDetail);
+    expect(mockDeleteWhere).toHaveBeenCalledWith(eq(tripDetail.id, 1));
   });
 });
