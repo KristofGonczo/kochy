@@ -27,7 +27,7 @@ describe("Trip details page", () => {
     jest.clearAllMocks();
   });
 
-  it("loads the requested trip and renders its name and JSON details", async () => {
+  it("loads the requested trip and renders its name and each trip day", async () => {
     getTripMock.mockResolvedValue({
       id: 42,
       ownerId: "user-1",
@@ -46,7 +46,16 @@ describe("Trip details page", () => {
     expect(
       screen.getByRole("heading", { name: "Lisbon", level: 1 }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/"name": "Lisbon"/)).toBeInTheDocument();
+    expect(
+      screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent),
+    ).toEqual([
+      "Sunday, May 10",
+      "Monday, May 11",
+      "Tuesday, May 12",
+      "Wednesday, May 13",
+      "Thursday, May 14",
+      "Friday, May 15",
+    ]);
   });
 
   it("uses Next.js 404 handling when the trip query returns NOT_FOUND", async () => {

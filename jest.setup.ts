@@ -11,6 +11,10 @@ import * as React from "react";
 import messages from "./messages/en.json";
 
 jest.mock("next-intl/server", () => ({
+  getFormatter: jest.fn(async () => ({
+    dateTime: (date: Date, options?: Intl.DateTimeFormatOptions) =>
+      new Intl.DateTimeFormat("en-US", options).format(date),
+  })),
   getTranslations: jest.fn(async (namespace: keyof typeof messages) => {
     const namespaceMessages = messages[namespace] as Record<string, string>;
 
