@@ -11,14 +11,16 @@ export type SingleDatePickerProps = Extract<
   DayPickerProps,
   { mode: "single" }
 > &
-  DatePickerFormProps;
+  DatePickerFormProps & {
+    defaultValue?: Date;
+  };
 
 const SingleDatePicker = (props: SingleDatePickerProps) => {
-  const { name, placeholder, ...calendarProps } = props;
+  const { name, placeholder, defaultValue, ...calendarProps } = props;
   const t = useTranslations("DatePicker");
   const formatter = useFormatter();
   const [internalSelected, setInternalSelected] = useState<Date | undefined>(
-    props.selected,
+    props.selected ?? defaultValue,
   );
   const selected = Object.hasOwn(props, "selected")
     ? props.selected

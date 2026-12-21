@@ -21,6 +21,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { parseDateOnly } from "@/lib/date";
 import { useTRPC } from "@/trpc/client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
@@ -102,7 +103,12 @@ const NewTripDetailsDialog = ({
           <FieldGroup>
             <Field>
               <FieldLabel htmlFor="date">{t("date")}</FieldLabel>
-              <DatePicker mode="single" id="date" name="date" />
+              <DatePicker
+                mode="single"
+                id="date"
+                name="date"
+                defaultValue={date ? parseDateOnly(date) : undefined}
+              />
             </Field>
             <Field>
               <FieldLabel htmlFor="type">{t("type")}</FieldLabel>

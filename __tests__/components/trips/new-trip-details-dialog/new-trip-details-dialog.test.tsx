@@ -25,15 +25,19 @@ jest.mock("@/components/date-picker/date-picker", () => ({
   __esModule: true,
   default: ({
     name,
-    selected,
+    defaultValue,
   }: {
     name?: string;
-    selected?: Date;
+    defaultValue?: Date;
   }) => (
     <input
       type="hidden"
       name={name}
-      value={selected ? "2026-07-12" : ""}
+    value={
+      defaultValue
+        ? `${defaultValue.getFullYear()}-${String(defaultValue.getMonth() + 1).padStart(2, "0")}-${String(defaultValue.getDate()).padStart(2, "0")}`
+        : ""
+    }
       readOnly
     />
   ),
@@ -89,9 +93,9 @@ describe("NewTripDetailsDialog", () => {
 
     expect(mutationState.mutate).toHaveBeenCalledWith({
       tripId: 7,
-      date: "2026-07-12",
+      date: "2026-07-10",
       type: "NOTE",
-      data: { text: "A note" },
+      data: '{"text":"A note"}',
     });
   });
 });

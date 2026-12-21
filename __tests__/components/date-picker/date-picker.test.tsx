@@ -79,6 +79,33 @@ describe("DatePicker", () => {
     expect(getFormData().get("date")).toBe("2024-01-15");
   });
 
+  it("allows changing a single date initialized with a default value", async () => {
+    const user = userEvent.setup();
+    renderDatePicker(
+      <form aria-label="Trip">
+        <DatePicker
+          name="date"
+          defaultValue={new Date(2024, 0, 15, 12)}
+          defaultMonth={new Date(2024, 0, 1)}
+        />
+      </form>,
+    );
+
+    expect(
+      screen.getByRole("button", { name: "1/15/2024" }),
+    ).toHaveAttribute("data-empty", "false");
+
+    await user.click(screen.getByRole("button", { name: "1/15/2024" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: /January 20th, 2024/ }),
+    );
+
+    expect(
+      screen.getByRole("button", { name: /\d+\/\d+\/2024/ }),
+    ).toHaveAttribute("data-empty", "false");
+    expect(getFormData().get("date")).toBe("2024-01-20");
+  });
+
   it("renders the first selected date for multiple selection", () => {
     renderDatePicker(
       <DatePicker
