@@ -1,5 +1,11 @@
 import TripDetails from "@/components/pages/trips/trip-details/trip-details";
-import { Card, CardContent } from "@/components/ui/card";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import {
   Collapsible,
   CollapsibleContent,
@@ -50,10 +56,11 @@ export default async function Page({
 
   return (
     <>
-      <h1>{trip.name}</h1>
+      <h1 className="font-heading mt-10 mb-4 text-4xl font-bold tracking-tight">
+        {trip.name}
+      </h1>
       <div className="flex flex-col gap-2">
         <section>
-          <h2>{t("generalDetails")}</h2>
           <TripDetails
             tripDetails={tripDetails.undated}
             emptyMessage={t("tripWideEmpty")}
@@ -63,25 +70,25 @@ export default async function Page({
           />
         </section>
         {days.map((day) => (
-          <Card key={day.key}>
-            <CardContent>
-              <Collapsible defaultOpen>
-                <CollapsibleTrigger className="flex w-full items-center justify-between">
-                  <h2 className="mt-0 mb-0">{day.label}</h2>
-                  <ChevronDown className="h-8 w-8" />
-                </CollapsibleTrigger>
-                <CollapsibleContent className="mt-2">
-                  <TripDetails
-                    tripDetails={tripDetails.byDate[day.key] ?? []}
-                    emptyMessage={t("dayEmpty")}
-                    addItemLabel={tTripDetails("addItineraryItem")}
-                    tripId={trip.id}
-                    date={day.key}
-                  />
-                </CollapsibleContent>
-              </Collapsible>
-            </CardContent>
-          </Card>
+          <Collapsible key={day.key} defaultOpen render={<Card />}>
+            <CollapsibleTrigger>
+              <CardHeader>
+                <CardTitle className="text-start">{day.label}</CardTitle>
+                <CardAction>
+                  <ChevronDown />
+                </CardAction>
+              </CardHeader>
+            </CollapsibleTrigger>
+            <CollapsibleContent render={<CardContent />}>
+              <TripDetails
+                tripDetails={tripDetails.byDate[day.key] ?? []}
+                emptyMessage={t("dayEmpty")}
+                addItemLabel={tTripDetails("addItineraryItem")}
+                tripId={trip.id}
+                date={day.key}
+              />
+            </CollapsibleContent>
+          </Collapsible>
         ))}
       </div>
     </>

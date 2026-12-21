@@ -17,7 +17,9 @@ export default async function Page() {
       ) : (
         <>
           <div>
-            <h1>{t("title")}</h1>
+            <h1 className="font-heading mt-10 mb-4 text-4xl font-bold tracking-tight">
+              {t("title")}
+            </h1>
           </div>
           <div>
             <TripsControls />
