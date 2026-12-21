@@ -33,24 +33,34 @@ describe("DatePicker", () => {
   it("renders the translated default placeholder when no date is selected", () => {
     renderDatePicker(<DatePicker />);
 
-    const trigger = screen.getByRole("button", { name: "Pick a date" });
+    expect(screen.getByRole("textbox", { name: "Pick a date" })).toHaveAttribute(
+      "placeholder",
+      "Pick a date",
+    );
+    const trigger = screen.getByRole("button", { name: "Open calendar" });
     expect(trigger).toHaveAttribute("data-empty", "true");
   });
 
   it("renders a mode-specific placeholder for a date range", () => {
     renderDatePicker(<DatePicker mode="range" />);
 
-    expect(
-      screen.getByRole("button", { name: "Pick a date range" }),
-    ).toHaveAttribute("data-empty", "true");
+    expect(screen.getByRole("textbox", { name: "Pick a date range" })).toHaveAttribute(
+      "placeholder",
+      "Pick a date range",
+    );
+    expect(screen.getByRole("button", { name: "Open calendar" })).toHaveAttribute(
+      "data-empty",
+      "true",
+    );
   });
 
   it("renders a mode-specific placeholder for multiple dates", () => {
     renderDatePicker(<DatePicker mode="multiple" />);
 
-    expect(
-      screen.getByRole("button", { name: "Pick dates" }),
-    ).toHaveAttribute("data-empty", "true");
+    expect(screen.getByRole("textbox", { name: "Pick dates" })).toHaveAttribute(
+      "placeholder",
+      "Pick dates",
+    );
   });
 
   it("renders a custom placeholder", () => {
@@ -58,9 +68,10 @@ describe("DatePicker", () => {
       <DatePicker mode="single" placeholder="Choose a day" />,
     );
 
-    expect(
-      screen.getByRole("button", { name: "Choose a day" }),
-    ).toHaveAttribute("data-empty", "true");
+    expect(screen.getByRole("textbox", { name: "Choose a day" })).toHaveAttribute(
+      "placeholder",
+      "Choose a day",
+    );
   });
 
   it("renders the selected date for single selection", () => {
@@ -74,8 +85,11 @@ describe("DatePicker", () => {
       </form>,
     );
 
-    const trigger = screen.getByRole("button", { name: "1/15/2024" });
+    const trigger = screen.getByRole("button", { name: "Open calendar" });
     expect(trigger).toHaveAttribute("data-empty", "false");
+    expect(screen.getByRole("textbox", { name: "Pick a date" })).toHaveValue(
+      "1/15/2024",
+    );
     expect(getFormData().get("date")).toBe("2024-01-15");
   });
 
@@ -91,18 +105,19 @@ describe("DatePicker", () => {
       </form>,
     );
 
-    expect(
-      screen.getByRole("button", { name: "1/15/2024" }),
-    ).toHaveAttribute("data-empty", "false");
+    expect(screen.getByRole("button", { name: "Open calendar" })).toHaveAttribute(
+      "data-empty",
+      "false",
+    );
 
-    await user.click(screen.getByRole("button", { name: "1/15/2024" }));
+    await user.click(screen.getByRole("button", { name: "Open calendar" }));
     fireEvent.click(
       screen.getByRole("button", { name: /January 20th, 2024/ }),
     );
 
     expect(
-      screen.getByRole("button", { name: /\d+\/\d+\/2024/ }),
-    ).toHaveAttribute("data-empty", "false");
+      screen.getByRole("textbox", { name: "Pick a date" }).getAttribute("value"),
+    ).toMatch(/\d+\/\d+\/2024/);
     expect(getFormData().get("date")).toBe("2024-01-20");
   });
 
@@ -117,9 +132,9 @@ describe("DatePicker", () => {
       />,
     );
 
-    expect(
-      screen.getByRole("button", { name: "1/15/2024" }),
-    ).toHaveAttribute("data-empty", "false");
+    expect(screen.getByRole("textbox", { name: "Pick dates" })).toHaveValue(
+      "1/15/2024",
+    );
   });
 
   it("renders a range only after both dates have been selected", () => {
@@ -130,8 +145,8 @@ describe("DatePicker", () => {
     );
 
     expect(
-      screen.getByRole("button", { name: "Pick a date range" }),
-    ).toHaveAttribute("data-empty", "false");
+      screen.getByRole("textbox", { name: "Pick a date range" }),
+    ).toHaveValue("");
 
     rerender(
       <DatePickerTestProvider>
@@ -140,8 +155,8 @@ describe("DatePicker", () => {
     );
 
     expect(
-      screen.getByRole("button", { name: "1/15/2024 - 1/20/2024" }),
-    ).toBeInTheDocument();
+      screen.getByRole("textbox", { name: "Pick a date range" }),
+    ).toHaveValue("1/15/2024 - 1/20/2024");
   });
 
   it("defaults to single selection in a form and reports a selected day", async () => {
@@ -157,7 +172,7 @@ describe("DatePicker", () => {
       </form>,
     );
 
-    await user.click(screen.getByRole("button", { name: "Pick a date" }));
+    await user.click(screen.getByRole("button", { name: "Open calendar" }));
     expect(screen.getByRole("grid")).toBeInTheDocument();
 
     fireEvent.click(
@@ -171,8 +186,8 @@ describe("DatePicker", () => {
       expect.any(Object),
     );
     expect(
-      screen.getByRole("button", { name: /\d+\/\d+\/2024/ }),
-    ).toHaveAttribute("data-empty", "false");
+      screen.getByRole("textbox", { name: "Pick a date" }).getAttribute("value"),
+    ).toMatch(/\d+\/\d+\/2024/);
     expect(getFormData().get("date")).toBe("2024-01-15");
   });
 
@@ -188,7 +203,7 @@ describe("DatePicker", () => {
       </form>,
     );
 
-    await user.click(screen.getByRole("button", { name: "Pick a date range" }));
+    await user.click(screen.getByRole("button", { name: "Open calendar" }));
     fireEvent.click(
       screen.getByRole("button", { name: /January 15th, 2024/ }),
     );
@@ -197,10 +212,10 @@ describe("DatePicker", () => {
     );
 
     expect(
-      screen.getByRole("button", {
-        name: /\d+\/\d+\/2024 - \d+\/\d+\/2024/,
-      }),
-    ).toHaveAttribute("data-empty", "false");
+      screen
+        .getByRole("textbox", { name: "Pick a date range" })
+        .getAttribute("value"),
+    ).toMatch(/\d+\/\d+\/2024 - \d+\/\d+\/2024/);
     expect(getFormData().get("tripFrom")).toBe("2024-01-15");
     expect(getFormData().get("tripTo")).toBe("2024-01-20");
   });
@@ -217,14 +232,38 @@ describe("DatePicker", () => {
       </form>,
     );
 
-    await user.click(screen.getByRole("button", { name: "Pick dates" }));
+    await user.click(screen.getByRole("button", { name: "Open calendar" }));
     fireEvent.click(
       screen.getByRole("button", { name: /January 15th, 2024/ }),
     );
 
     expect(
-      screen.getByRole("button", { name: /\d+\/\d+\/2024/ }),
-    ).toHaveAttribute("data-empty", "false");
+      screen.getByRole("textbox", { name: "Pick dates" }).getAttribute("value"),
+    ).toMatch(/\d+\/\d+\/2024/);
     expect(getFormData().getAll("dates")).toEqual(["2024-01-15"]);
+  });
+
+  it("clears an uncontrolled date selection from the input", async () => {
+    const user = userEvent.setup();
+    renderDatePicker(
+      <form aria-label="Trip">
+        <DatePicker
+          mode="single"
+          name="date"
+          defaultValue={new Date(2024, 0, 15, 12)}
+        />
+      </form>,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Clear selection" }));
+
+    expect(screen.getByRole("textbox", { name: "Pick a date" })).toHaveValue(
+      "",
+    );
+    expect(screen.getByRole("textbox", { name: "Pick a date" })).toHaveAttribute(
+      "placeholder",
+      "Pick a date",
+    );
+    expect(getFormData().has("date")).toBe(false);
   });
 });

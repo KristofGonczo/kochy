@@ -14,7 +14,7 @@ export type MultipleDatePickerProps = Extract<
   DatePickerFormProps;
 
 const MultipleDatePicker = (props: MultipleDatePickerProps) => {
-  const { name, placeholder, ...calendarProps } = props;
+  const { name, onClear, placeholder, ...calendarProps } = props;
   const t = useTranslations("DatePicker");
   const formatter = useFormatter();
   const [internalSelected, setInternalSelected] = useState<Date[] | undefined>(
@@ -52,7 +52,13 @@ const MultipleDatePicker = (props: MultipleDatePickerProps) => {
     <DatePickerPopover
       hasSelection={Boolean(selected)}
       label={label}
+      onClear={() => {
+        setInternalSelected(undefined);
+        onClear?.();
+      }}
       placeholder={placeholder || t("pickDates")}
+      clearLabel={t("clearSelection")}
+      openCalendarLabel={t("openCalendar")}
       formFields={formFields}
     >
       <Calendar

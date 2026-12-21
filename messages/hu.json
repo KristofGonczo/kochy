@@ -112,6 +112,8 @@
     "cancel": "Mégse"
   },
   "DatePicker": {
+    "clearSelection": "Kijelölés törlése",
+    "openCalendar": "Naptár megnyitása",
     "pickADate": "Válassz dátumot",
     "pickADateRange": "Válassz dátumtartományt",
     "pickDates": "Válassz dátumokat"

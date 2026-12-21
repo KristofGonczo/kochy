@@ -15,7 +15,7 @@ export type RangeDatePickerProps = Extract<DayPickerProps, { mode: "range" }> &
   DatePickerFormProps;
 
 const RangeDatePicker = (props: RangeDatePickerProps) => {
-  const { name, placeholder, ...calendarProps } = props;
+  const { name, onClear, placeholder, ...calendarProps } = props;
   const t = useTranslations("DatePicker");
   const formatter = useFormatter();
   const [internalSelected, setInternalSelected] = useState<
@@ -63,7 +63,13 @@ const RangeDatePicker = (props: RangeDatePickerProps) => {
     <DatePickerPopover
       hasSelection={Boolean(selected)}
       label={label}
+      onClear={() => {
+        setInternalSelected(undefined);
+        onClear?.();
+      }}
       placeholder={placeholder || t("pickADateRange")}
+      clearLabel={t("clearSelection")}
+      openCalendarLabel={t("openCalendar")}
       formFields={formFields}
     >
       <Calendar

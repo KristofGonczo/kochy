@@ -16,7 +16,7 @@ export type SingleDatePickerProps = Extract<
   };
 
 const SingleDatePicker = (props: SingleDatePickerProps) => {
-  const { name, placeholder, defaultValue, ...calendarProps } = props;
+  const { name, onClear, placeholder, defaultValue, ...calendarProps } = props;
   const t = useTranslations("DatePicker");
   const formatter = useFormatter();
   const [internalSelected, setInternalSelected] = useState<Date | undefined>(
@@ -41,7 +41,13 @@ const SingleDatePicker = (props: SingleDatePickerProps) => {
     <DatePickerPopover
       hasSelection={Boolean(selected)}
       label={selected ? formatter.dateTime(selected) : ""}
+      onClear={() => {
+        setInternalSelected(undefined);
+        onClear?.();
+      }}
       placeholder={placeholder || t("pickADate")}
+      clearLabel={t("clearSelection")}
+      openCalendarLabel={t("openCalendar")}
       formFields={formFields}
     >
       <Calendar

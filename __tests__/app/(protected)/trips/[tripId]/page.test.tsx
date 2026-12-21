@@ -18,6 +18,16 @@ jest.mock("@/trpc/server", () => ({
   },
 }));
 
+jest.mock(
+  "@/components/pages/trips/new-trip-details-dialog/new-trip-details-dialog",
+  () => ({
+    __esModule: true,
+    default: ({ triggerLabel }: { triggerLabel: string }) => (
+      <button>{triggerLabel}</button>
+    ),
+  }),
+);
+
 jest.mock("next/navigation", () => ({
   notFound: jest.fn(() => {
     throw new Error("NEXT_NOT_FOUND");

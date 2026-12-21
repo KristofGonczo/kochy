@@ -112,6 +112,8 @@
     "cancel": "Cancel"
   },
   "DatePicker": {
+    "clearSelection": "Clear selection",
+    "openCalendar": "Open calendar",
     "pickADate": "Pick a date",
     "pickADateRange": "Pick a date range",
     "pickDates": "Pick dates"

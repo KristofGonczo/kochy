@@ -4,6 +4,16 @@ import { screen } from "@testing-library/react";
 import { InferSelectModel } from "drizzle-orm/table";
 import { tripDetail } from "@/db/schema";
 
+jest.mock(
+  "@/components/pages/trips/new-trip-details-dialog/new-trip-details-dialog",
+  () => ({
+    __esModule: true,
+    default: ({ triggerLabel }: { triggerLabel: string }) => (
+      <button>{triggerLabel}</button>
+    ),
+  }),
+);
+
 const createTripDetail = (
   id: number,
   data: InferSelectModel<typeof tripDetail>["data"],
