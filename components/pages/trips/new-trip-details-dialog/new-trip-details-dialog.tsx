@@ -64,7 +64,7 @@ const NewTripDetailsDialog = ({
       tripId,
       date: formData.get("date") as string,
       type: "NOTE",
-      data: formData.get("data") as string,
+      data: JSON.parse(formData.get("data") as string),
     });
   };
 

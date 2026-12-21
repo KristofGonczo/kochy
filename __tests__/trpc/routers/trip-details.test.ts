@@ -153,6 +153,36 @@ describe("tripDetails.create", () => {
     );
   });
 
+  it("strips NOTE data properties other than text before persistence", async () => {
+    const caller = await createCaller();
+    const input = {
+      tripId: 7,
+      type: "NOTE" as const,
+      data: { text: "Created note", extra: "not persisted" },
+    };
+
+    await expect(caller.tripDetails.create(input)).resolves.toEqual(
+      createdDetail,
+    );
+    expect(mockValues).toHaveBeenCalledWith({
+      ...input,
+      data: { text: "Created note" },
+    });
+  });
+
+  it.each([
+    ["string data", '{"text":"Created note"}'],
+    ["missing text", {}],
+    ["non-string text", { text: 42 }],
+  ])("rejects NOTE data with %s", async (_description, data) => {
+    const caller = await createCaller();
+
+    await expect(
+      caller.tripDetails.create({ tripId: 7, type: "NOTE", data }),
+    ).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    expect(mockInsert).not.toHaveBeenCalled();
+  });
+
   it("maps an out-of-range database error to BAD_REQUEST and preserves its cause", async () => {
     const databaseError = createDatabaseError("Date outside trip", "23514");
     mockReturning.mockRejectedValue(databaseError);
@@ -233,7 +263,7 @@ describe("tripDetails.update", () => {
       tripId: 7,
       date: "2026-07-10",
       type: "NOTE" as const,
-      data: { text: "Updated note" },
+      data: { text: "Updated note", extra: "not persisted" },
     };
 
     await expect(caller.tripDetails.update(input)).resolves.toEqual(
@@ -244,9 +274,23 @@ describe("tripDetails.update", () => {
       tripId: input.tripId,
       date: input.date,
       type: input.type,
-      data: input.data,
+      data: { text: "Updated note" },
     });
     expect(mockUpdateWhere).toHaveBeenCalledWith(eq(tripDetail.id, input.id));
+  });
+
+  it("rejects NOTE data with a string payload", async () => {
+    const caller = await createCaller();
+
+    await expect(
+      caller.tripDetails.update({
+        id: 4,
+        tripId: 7,
+        type: "NOTE",
+        data: '{"text":"Updated note"}',
+      }),
+    ).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    expect(mockUpdate).not.toHaveBeenCalled();
   });
 
   it("returns NOT_FOUND when the detail does not exist", async () => {

@@ -7,6 +7,7 @@ import { z } from "zod";
 import { protectedProcedure } from "../init";
 
 type TripDetail = InferSelectModel<typeof tripDetail>;
+type TripDetailType = (typeof tripDetailType.enumValues)[number];
 
 const throwTripDetailDatabaseError = (error: unknown): never => {
   const errorCode = error instanceof DatabaseError ? error.code : undefined;
@@ -30,12 +31,36 @@ const throwTripDetailDatabaseError = (error: unknown): never => {
   throw error;
 };
 
-const detailInput = z.object({
+const tripDetailDataSchemas = {
+  NOTE: z.object({ text: z.string() }),
+} satisfies Record<TripDetailType, z.ZodType>;
+
+const validateDetailData = <T extends { type: TripDetailType; data: unknown }>(
+  input: T,
+  ctx: z.RefinementCtx,
+) => {
+  const result = tripDetailDataSchemas[input.type].safeParse(input.data);
+
+  if (!result.success) {
+    result.error.issues.forEach((issue) =>
+      ctx.addIssue({ ...issue, path: ["data", ...issue.path] }),
+    );
+    return z.NEVER;
+  }
+
+  return { ...input, data: result.data };
+};
+
+const detailInputShape = {
   tripId: z.number().int().positive(),
   date: z.iso.date().nullable().optional(),
   type: z.enum(tripDetailType.enumValues),
   data: z.json(),
-});
+};
+
+const detailInput = z
+  .object(detailInputShape)
+  .transform(validateDetailData);
 
 export const tripDetailsRouter = {
   list: protectedProcedure
@@ -74,7 +99,11 @@ export const tripDetailsRouter = {
       }),
     ),
   update: protectedProcedure
-    .input(detailInput.extend({ id: z.number().int().positive() }))
+    .input(
+      z
+        .object({ ...detailInputShape, id: z.number().int().positive() })
+        .transform(validateDetailData),
+    )
     .mutation(async ({ ctx, input }) =>
       ctx.runAsUser(async (tx) => {
         const { id, ...values } = input;
