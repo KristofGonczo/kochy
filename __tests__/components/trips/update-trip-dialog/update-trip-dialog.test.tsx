@@ -2,7 +2,7 @@ import UpdateTripDialog from "@/components/pages/trips/update-trip-dialog/update
 import { createTestRouter, renderWithProviders } from "@/jest.setup";
 import messages from "@/messages/en.json";
 import { act } from "react";
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 const mockMutationOptions = jest.fn();
@@ -131,7 +131,7 @@ describe("UpdateTripDialog", () => {
     });
   });
 
-  it("disables saving when the trip name contains only whitespace", async () => {
+  it("sends whitespace-only names for backend validation", async () => {
     const user = userEvent.setup();
     renderDialog();
 
@@ -139,9 +139,18 @@ describe("UpdateTripDialog", () => {
     await user.clear(nameInput);
     await user.type(nameInput, "   ");
 
-    expect(
-      screen.getByRole("button", { name: messages.UpdateTrip.update }),
-    ).toBeDisabled();
+    const updateButton = screen.getByRole("button", {
+      name: messages.UpdateTrip.update,
+    });
+    expect(updateButton).toBeEnabled();
+    await user.click(updateButton);
+
+    expect(mutationState.mutate).toHaveBeenCalledWith({
+      id: 42,
+      name: "   ",
+      from: "2025-06-01",
+      to: "2025-06-08",
+    });
   });
 
   it("shows the mutation error", () => {
@@ -202,15 +211,21 @@ describe("UpdateTripDialog", () => {
     });
   });
 
-  it("does not submit when the required name is empty", () => {
+  it("submits an empty name for backend validation", async () => {
+    const user = userEvent.setup();
     renderDialog();
-    fireEvent.change(screen.getByRole("textbox"), { target: { value: "" } });
+    await user.clear(screen.getByRole("textbox"));
 
-    fireEvent.click(
+    await user.click(
       screen.getByRole("button", { name: messages.UpdateTrip.update }),
     );
 
-    expect(mutationState.mutate).not.toHaveBeenCalled();
+    expect(mutationState.mutate).toHaveBeenCalledWith({
+      id: 42,
+      name: "",
+      from: "2025-06-01",
+      to: "2025-06-08",
+    });
   });
 
   it("does not render when closed", () => {

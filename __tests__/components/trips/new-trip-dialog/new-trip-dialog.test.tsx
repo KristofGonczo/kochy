@@ -2,7 +2,7 @@ import NewTripDialog from "@/components/pages/trips/new-trip-dialog/new-trip-dia
 import { createTestRouter, renderWithProviders } from "@/jest.setup";
 import messages from "@/messages/en.json";
 import { act } from "react";
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 const mockMutationOptions = jest.fn();
@@ -166,15 +166,17 @@ describe("NewTripDialog", () => {
     ).toHaveValue("");
   });
 
-  it("does not submit an empty required name", async () => {
+  it("submits an empty name for backend validation", async () => {
     const user = userEvent.setup();
     renderWithProviders(<NewTripDialog />, mockRouter);
 
     await user.click(screen.getByRole("button", { name: messages.NewTrip.open }));
-    fireEvent.click(
+    await user.click(
       screen.getByRole("button", { name: messages.NewTrip.create }),
     );
 
-    expect(mutationState.mutate).not.toHaveBeenCalled();
+    expect(mutationState.mutate).toHaveBeenCalledWith(
+      expect.objectContaining({ name: "" }),
+    );
   });
 });
