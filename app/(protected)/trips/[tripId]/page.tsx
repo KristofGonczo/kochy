@@ -58,6 +58,8 @@ export default async function Page({
             tripDetails={tripDetails.undated}
             emptyMessage={t("tripWideEmpty")}
             addItemLabel={tTripDetails("addItineraryItem")}
+            tripId={trip.id}
+            date={null}
           />
         </section>
         {days.map((day) => (
@@ -73,6 +75,8 @@ export default async function Page({
                     tripDetails={tripDetails.byDate[day.key] ?? []}
                     emptyMessage={t("dayEmpty")}
                     addItemLabel={tTripDetails("addItineraryItem")}
+                    tripId={trip.id}
+                    date={day.key}
                   />
                 </CollapsibleContent>
               </Collapsible>

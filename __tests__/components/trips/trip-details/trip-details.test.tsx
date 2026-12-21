@@ -24,6 +24,8 @@ describe("TripDetails", () => {
         tripDetails={[]}
         emptyMessage="No details for this day."
         addItemLabel="Add itinerary item"
+        tripId={7}
+        date="2026-07-12"
       />,
     );
 

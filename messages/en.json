@@ -68,6 +68,19 @@
   "TripDetails": {
     "addItineraryItem": "Add itinerary item"
   },
+  "NewTripDetailsDialog": {
+    "open": "Add itinerary item",
+    "title": "Add itinerary item",
+    "description": "Add the details for this itinerary item.",
+    "date": "Date",
+    "type": "Type",
+    "note": "Note",
+    "data": "Data (JSON)",
+    "cancel": "Cancel",
+    "save": "Save",
+    "invalidData": "Enter valid JSON data.",
+    "invalidJson": "The data must be valid JSON."
+  },
   "TripCardActions": {
     "edit": "Edit",
     "delete": "Delete"

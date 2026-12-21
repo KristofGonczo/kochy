@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/button";
+import NewTripDetailsDialog from "@/components/pages/trips/new-trip-details-dialog/new-trip-details-dialog";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Empty,
@@ -15,10 +15,14 @@ export default function TripDetails({
   tripDetails,
   emptyMessage,
   addItemLabel,
+  tripId,
+  date,
 }: {
   tripDetails: TripDetail[];
   emptyMessage: string;
   addItemLabel: string;
+  tripId?: number;
+  date?: string | null;
 }) {
   return (
     <>
@@ -28,7 +32,11 @@ export default function TripDetails({
             <EmptyDescription>{emptyMessage}</EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
-            <Button>{addItemLabel}</Button>
+            <NewTripDetailsDialog
+              tripId={tripId ?? 0}
+              date={date ?? null}
+              triggerLabel={addItemLabel}
+            />
           </EmptyContent>
         </Empty>
       ) : (

@@ -68,6 +68,19 @@
   "TripDetails": {
     "addItineraryItem": "Programpont hozzáadása"
   },
+  "NewTripDetailsDialog": {
+    "open": "Programpont hozzáadása",
+    "title": "Programpont hozzáadása",
+    "description": "Add meg a programpont részleteit.",
+    "date": "Dátum",
+    "type": "Típus",
+    "note": "Jegyzet",
+    "data": "Adatok (JSON)",
+    "cancel": "Mégse",
+    "save": "Mentés",
+    "invalidData": "Adj meg érvényes JSON-adatot.",
+    "invalidJson": "Az adatoknak érvényes JSON-formátumúnak kell lenniük."
+  },
   "TripCardActions": {
     "edit": "Szerkesztés",
     "delete": "Törlés"
