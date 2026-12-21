@@ -42,7 +42,7 @@ export default function TripDetails({
       ) : (
         <div className="flex flex-col gap-2">
           {tripDetails.map((detail) => (
-            <Card key={detail.id} size="sm">
+            <Card key={detail.id} className="rounded-2xl" size="sm">
               <CardHeader>
                 <CardTitle>{detail.type}</CardTitle>
               </CardHeader>
