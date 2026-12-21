@@ -19,6 +19,7 @@ export default async function Page({
 }) {
   const formatter = await getFormatter();
   const t = await getTranslations("Trip");
+  const tTripDetails = await getTranslations("TripDetails");
   const { tripId } = await params;
 
   const trip = await caller.trips
@@ -52,9 +53,11 @@ export default async function Page({
       <h1>{trip.name}</h1>
       <div className="flex flex-col gap-2">
         <section>
+          <h2>{t("generalDetails")}</h2>
           <TripDetails
             tripDetails={tripDetails.undated}
             emptyMessage={t("tripWideEmpty")}
+            addItemLabel={tTripDetails("addItineraryItem")}
           />
         </section>
         {days.map((day) => (
@@ -69,6 +72,7 @@ export default async function Page({
                   <TripDetails
                     tripDetails={tripDetails.byDate[day.key] ?? []}
                     emptyMessage={t("dayEmpty")}
+                    addItemLabel={tTripDetails("addItineraryItem")}
                   />
                 </CollapsibleContent>
               </Collapsible>

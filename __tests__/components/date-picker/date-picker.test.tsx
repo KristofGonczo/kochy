@@ -31,10 +31,26 @@ function getFormData() {
 
 describe("DatePicker", () => {
   it("renders the translated default placeholder when no date is selected", () => {
-    renderDatePicker(<DatePicker mode="single" />);
+    renderDatePicker(<DatePicker />);
 
     const trigger = screen.getByRole("button", { name: "Pick a date" });
     expect(trigger).toHaveAttribute("data-empty", "true");
+  });
+
+  it("renders a mode-specific placeholder for a date range", () => {
+    renderDatePicker(<DatePicker mode="range" />);
+
+    expect(
+      screen.getByRole("button", { name: "Pick a date range" }),
+    ).toHaveAttribute("data-empty", "true");
+  });
+
+  it("renders a mode-specific placeholder for multiple dates", () => {
+    renderDatePicker(<DatePicker mode="multiple" />);
+
+    expect(
+      screen.getByRole("button", { name: "Pick dates" }),
+    ).toHaveAttribute("data-empty", "true");
   });
 
   it("renders a custom placeholder", () => {
@@ -86,10 +102,9 @@ describe("DatePicker", () => {
       <DatePicker mode="range" selected={{ from }} />,
     );
 
-    expect(screen.getByRole("button", { name: "Pick a date" })).toHaveAttribute(
-      "data-empty",
-      "false",
-    );
+    expect(
+      screen.getByRole("button", { name: "Pick a date range" }),
+    ).toHaveAttribute("data-empty", "false");
 
     rerender(
       <DatePickerTestProvider>
@@ -102,13 +117,12 @@ describe("DatePicker", () => {
     ).toBeInTheDocument();
   });
 
-  it("opens the calendar and reports a selected day", async () => {
+  it("defaults to single selection in a form and reports a selected day", async () => {
     const user = userEvent.setup();
     const onSelect = jest.fn();
     renderDatePicker(
       <form aria-label="Trip">
         <DatePicker
-          mode="single"
           name="date"
           defaultMonth={new Date(2024, 0, 1)}
           onSelect={onSelect}
@@ -147,7 +161,7 @@ describe("DatePicker", () => {
       </form>,
     );
 
-    await user.click(screen.getByRole("button", { name: "Pick a date" }));
+    await user.click(screen.getByRole("button", { name: "Pick a date range" }));
     fireEvent.click(
       screen.getByRole("button", { name: /January 15th, 2024/ }),
     );
@@ -176,7 +190,7 @@ describe("DatePicker", () => {
       </form>,
     );
 
-    await user.click(screen.getByRole("button", { name: "Pick a date" }));
+    await user.click(screen.getByRole("button", { name: "Pick dates" }));
     fireEvent.click(
       screen.getByRole("button", { name: /January 15th, 2024/ }),
     );

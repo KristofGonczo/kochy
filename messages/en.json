@@ -61,6 +61,7 @@
     "searchPlaceholder": "Search trips..."
   },
   "Trip": {
+    "generalDetails": "General details",
     "tripWideEmpty": "No general details have been added to this trip yet.",
     "dayEmpty": "No itinerary items have been added for this day yet."
   },
@@ -98,6 +99,8 @@
     "cancel": "Cancel"
   },
   "DatePicker": {
-    "pickADate": "Pick a date"
+    "pickADate": "Pick a date",
+    "pickADateRange": "Pick a date range",
+    "pickDates": "Pick dates"
   }
 }

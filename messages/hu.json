@@ -61,6 +61,7 @@
     "searchPlaceholder": "Utazások keresése..."
   },
   "Trip": {
+    "generalDetails": "Általános részletek",
     "tripWideEmpty": "Ehhez az utazáshoz még nincsenek általános részletek hozzáadva.",
     "dayEmpty": "Ehhez a naphoz még nincsenek programpontok hozzáadva."
   },
@@ -98,6 +99,8 @@
     "cancel": "Mégse"
   },
   "DatePicker": {
-    "pickADate": "Válassz dátumot"
+    "pickADate": "Válassz dátumot",
+    "pickADateRange": "Válassz dátumtartományt",
+    "pickDates": "Válassz dátumokat"
   }
 }

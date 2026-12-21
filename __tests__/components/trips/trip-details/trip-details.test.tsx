@@ -20,7 +20,11 @@ const createTripDetail = (
 describe("TripDetails", () => {
   it("renders a shadcn empty state when there are no trip details", () => {
     const { container } = renderWithProviders(
-      <TripDetails tripDetails={[]} emptyMessage="No details for this day." />,
+      <TripDetails
+        tripDetails={[]}
+        emptyMessage="No details for this day."
+        addItemLabel="Add itinerary item"
+      />,
     );
 
     expect(container.querySelector('[data-slot="empty"]')).toHaveClass(
@@ -31,6 +35,9 @@ describe("TripDetails", () => {
       screen.getByText("No details for this day.", {
         selector: '[data-slot="empty-description"]',
       }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Add itinerary item" }),
     ).toBeInTheDocument();
     expect(container.querySelector('[data-slot="card"]')).not.toBeInTheDocument();
   });
@@ -43,6 +50,7 @@ describe("TripDetails", () => {
           createTripDetail(2, { text: "Second note" }),
         ]}
         emptyMessage="No details for this day."
+        addItemLabel="Add itinerary item"
       />,
     );
 

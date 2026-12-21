@@ -8,19 +8,18 @@ import {
 } from "@/components/ui/empty";
 import { tripDetail } from "@/db/schema";
 import { InferSelectModel } from "drizzle-orm/table";
-import { getTranslations } from "next-intl/server";
 
 type TripDetail = InferSelectModel<typeof tripDetail>;
 
-export default async function TripDetails({
+export default function TripDetails({
   tripDetails,
   emptyMessage,
+  addItemLabel,
 }: {
   tripDetails: TripDetail[];
   emptyMessage: string;
+  addItemLabel: string;
 }) {
-  const t = await getTranslations("TripDetails");
-
   return (
     <>
       {tripDetails.length === 0 ? (
@@ -29,7 +28,7 @@ export default async function TripDetails({
             <EmptyDescription>{emptyMessage}</EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
-            <Button>{t("addItineraryItem")}</Button>
+            <Button>{addItemLabel}</Button>
           </EmptyContent>
         </Empty>
       ) : (
