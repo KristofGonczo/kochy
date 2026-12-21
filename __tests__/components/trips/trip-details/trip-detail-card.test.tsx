@@ -29,6 +29,26 @@ jest.mock(
   }),
 );
 
+jest.mock(
+  "@/components/pages/trips/update-trip-details-dialog/update-trip-details-dialog",
+  () => ({
+    __esModule: true,
+    default: ({
+      detail,
+      open,
+    }: {
+      detail: InferSelectModel<typeof tripDetail>;
+      open: boolean;
+    }) => (
+      <div
+        data-testid="update-trip-detail-dialog"
+        data-detail-id={detail.id}
+        data-open={String(open)}
+      />
+    ),
+  }),
+);
+
 const detail: InferSelectModel<typeof tripDetail> = {
   id: 42,
   tripId: 7,
@@ -74,6 +94,32 @@ describe("TripDetailCard", () => {
     expect(screen.getByTestId("delete-trip-detail-dialog")).toHaveAttribute(
       "data-trip-id",
       "7",
+    );
+  });
+
+  it("opens the edit dialog for the selected detail", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<TripDetailCard detail={detail} />);
+
+    fireEvent.keyDown(
+      screen.getByRole("button", {
+        name: messages.TripDetailCardActions.moreActions,
+      }),
+      { key: "ArrowDown" },
+    );
+    await user.click(
+      screen.getByRole("menuitem", {
+        name: messages.TripDetailCardActions.edit,
+      }),
+    );
+
+    expect(screen.getByTestId("update-trip-detail-dialog")).toHaveAttribute(
+      "data-open",
+      "true",
+    );
+    expect(screen.getByTestId("update-trip-detail-dialog")).toHaveAttribute(
+      "data-detail-id",
+      "42",
     );
   });
 });

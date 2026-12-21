@@ -16,6 +16,7 @@ import type { ReactNode } from "react";
 
 const TripDetailForm = ({
   date,
+  initialData,
   onSubmit,
   dateLabel,
   typeLabel,
@@ -24,6 +25,7 @@ const TripDetailForm = ({
   children,
 }: {
   date: string | null;
+  initialData?: unknown;
   onSubmit: (formData: FormData) => void;
   dateLabel: string;
   typeLabel: string;
@@ -55,7 +57,12 @@ const TripDetailForm = ({
       </Field>
       <Field>
         <FieldLabel htmlFor="data">{dataLabel}</FieldLabel>
-        <Textarea id="data" name="data" required defaultValue="{}" />
+        <Textarea
+          id="data"
+          name="data"
+          required
+          defaultValue={JSON.stringify(initialData ?? {}, null, 2)}
+        />
       </Field>
       {children}
     </FieldGroup>

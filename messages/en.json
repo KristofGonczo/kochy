@@ -87,7 +87,19 @@
   },
   "TripDetailCardActions": {
     "moreActions": "More actions",
+    "edit": "Edit",
     "delete": "Delete"
+  },
+  "UpdateTripDetailsDialog": {
+    "title": "Edit itinerary item",
+    "description": "Update the details for this itinerary item.",
+    "date": "Date",
+    "type": "Type",
+    "note": "Note",
+    "data": "Data (JSON)",
+    "cancel": "Cancel",
+    "save": "Save",
+    "invalidJson": "The data must be valid JSON."
   },
   "DeleteTripDetailDialog": {
     "title": "Delete itinerary item",

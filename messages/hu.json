@@ -87,7 +87,19 @@
   },
   "TripDetailCardActions": {
     "moreActions": "További műveletek",
+    "edit": "Szerkesztés",
     "delete": "Törlés"
+  },
+  "UpdateTripDetailsDialog": {
+    "title": "Programpont szerkesztése",
+    "description": "Módosítsd a programpont részleteit.",
+    "date": "Dátum",
+    "type": "Típus",
+    "note": "Jegyzet",
+    "data": "Adatok (JSON)",
+    "cancel": "Mégse",
+    "save": "Mentés",
+    "invalidJson": "Az adatoknak érvényes JSON-formátumúnak kell lenniük."
   },
   "DeleteTripDetailDialog": {
     "title": "Programpont törlése",
