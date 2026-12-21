@@ -14,6 +14,14 @@ jest.mock(
   }),
 );
 
+jest.mock(
+  "@/components/pages/trips/delete-trip-detail-dialog/delete-trip-detail-dialog",
+  () => ({
+    __esModule: true,
+    default: () => null,
+  }),
+);
+
 const createTripDetail = (
   id: number,
   data: InferSelectModel<typeof tripDetail>["data"],

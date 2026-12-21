@@ -1,0 +1,79 @@
+import TripDetailCard from "@/components/pages/trips/trip-details/trip-detail-card";
+import { renderWithProviders } from "@/jest.setup";
+import { tripDetail } from "@/db/schema";
+import messages from "@/messages/en.json";
+import { fireEvent, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { InferSelectModel } from "drizzle-orm/table";
+
+jest.mock(
+  "@/components/pages/trips/delete-trip-detail-dialog/delete-trip-detail-dialog",
+  () => ({
+    __esModule: true,
+    default: ({
+      detailId,
+      tripId,
+      open,
+    }: {
+      detailId: number;
+      tripId: number;
+      open: boolean;
+    }) => (
+      <div
+        data-testid="delete-trip-detail-dialog"
+        data-detail-id={detailId}
+        data-trip-id={tripId}
+        data-open={String(open)}
+      />
+    ),
+  }),
+);
+
+const detail: InferSelectModel<typeof tripDetail> = {
+  id: 42,
+  tripId: 7,
+  date: "2026-07-12",
+  type: "NOTE",
+  data: { text: "Dinner reservation" },
+  createdAt: new Date("2026-01-01T00:00:00Z"),
+  updatedAt: new Date("2026-01-01T00:00:00Z"),
+};
+
+describe("TripDetailCard", () => {
+  it("opens the delete confirmation for the selected detail", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<TripDetailCard detail={detail} />);
+
+    expect(screen.getByText("NOTE")).toBeInTheDocument();
+    expect(screen.getByText(/Dinner reservation/)).toBeInTheDocument();
+    expect(screen.getByTestId("delete-trip-detail-dialog")).toHaveAttribute(
+      "data-open",
+      "false",
+    );
+
+    fireEvent.keyDown(
+      screen.getByRole("button", {
+        name: messages.TripDetailCardActions.moreActions,
+      }),
+      { key: "ArrowDown" },
+    );
+    await user.click(
+      screen.getByRole("menuitem", {
+        name: messages.TripDetailCardActions.delete,
+      }),
+    );
+
+    expect(screen.getByTestId("delete-trip-detail-dialog")).toHaveAttribute(
+      "data-open",
+      "true",
+    );
+    expect(screen.getByTestId("delete-trip-detail-dialog")).toHaveAttribute(
+      "data-detail-id",
+      "42",
+    );
+    expect(screen.getByTestId("delete-trip-detail-dialog")).toHaveAttribute(
+      "data-trip-id",
+      "7",
+    );
+  });
+});

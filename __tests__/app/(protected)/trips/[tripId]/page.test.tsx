@@ -28,6 +28,14 @@ jest.mock(
   }),
 );
 
+jest.mock(
+  "@/components/pages/trips/delete-trip-detail-dialog/delete-trip-detail-dialog",
+  () => ({
+    __esModule: true,
+    default: () => null,
+  }),
+);
+
 jest.mock("next/navigation", () => ({
   notFound: jest.fn(() => {
     throw new Error("NEXT_NOT_FOUND");

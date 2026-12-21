@@ -95,7 +95,7 @@ describe("NewTripDetailsDialog", () => {
       tripId: 7,
       date: "2026-07-10",
       type: "NOTE",
-      data: '{"text":"A note"}',
+      data: { text: "A note" },
     });
   });
 });

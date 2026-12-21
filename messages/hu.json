@@ -85,6 +85,17 @@
     "edit": "Szerkesztés",
     "delete": "Törlés"
   },
+  "TripDetailCardActions": {
+    "moreActions": "További műveletek",
+    "delete": "Törlés"
+  },
+  "DeleteTripDetailDialog": {
+    "title": "Programpont törlése",
+    "description": "Biztosan törölni szeretnéd ezt a programpontot? Ez a művelet nem visszavonható.",
+    "deleting": "Törlés...",
+    "delete": "Törlés",
+    "cancel": "Mégse"
+  },
   "NewTrip": {
     "open": "Utazás létrehozása",
     "title": "Utazás létrehozása",
