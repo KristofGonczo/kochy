@@ -14,6 +14,12 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - When a needed component is missing, install it with the shadcn CLI (for example, `pnpm dlx shadcn@latest add <component>`).
 - Update shadcn components with the shadcn CLI rather than replacing their generated implementation manually.
 
+## Forms
+
+- Always import `Form` from `next/form` and use it instead of a native `<form>` element.
+- Always use React's `useActionState` for form submissions. Pass its returned `formAction` to `Form`'s `action` prop, and use its state and pending flag for submission results and pending UI.
+- When a form action fails, preserve the submitted values; do not reset the form.
+
 ## API Endpoints
 
 - Use tRPC for API endpoints. Add procedures to the routers in `trpc/routers/` instead of creating separate REST endpoints.
