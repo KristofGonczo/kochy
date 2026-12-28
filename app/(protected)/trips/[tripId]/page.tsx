@@ -95,16 +95,20 @@ export default async function Page({
                         type="button"
                         variant="ghost"
                         size="icon"
-                        className="aria-expanded:bg-transparent"
+                        className="group aria-expanded:bg-transparent"
                         aria-label={t("toggleDay", { date: day.label })}
                       >
-                        <ChevronDown />
+                        <ChevronDown className="transition-transform duration-200 ease-in-out group-aria-expanded:rotate-180 motion-reduce:transition-none" />
                       </Button>
                     }
                   />
                 </CardAction>
               </CardHeader>
-              <CollapsibleContent render={<CardContent />}>
+              <CollapsibleContent
+                render={
+                  <CardContent className="h-(--collapsible-panel-height) overflow-hidden py-px transition-[height] duration-200 ease-in-out data-ending-style:h-0 data-starting-style:h-0 motion-reduce:transition-none" />
+                }
+              >
                 <TripDetails
                   tripDetails={dayTripDetails}
                   emptyMessage={t("dayEmpty")}
