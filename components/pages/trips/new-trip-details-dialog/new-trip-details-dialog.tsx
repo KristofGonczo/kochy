@@ -179,9 +179,6 @@ const NewTripDetailsDialog = ({
               >
                 {t("back")}
               </Button>
-              <DialogClose render={<Button type="button" variant="outline" />}>
-                {t("cancel")}
-              </DialogClose>
               <Button type="submit" disabled={createTripDetail.isPending}>
                 {t("save")}
               </Button>
