@@ -119,7 +119,7 @@ describe("NewTripDetailsDialog", () => {
     expect(mutationState.mutate).toHaveBeenCalledWith({
       tripId: 7,
       startTime: "2026-07-10T00:00",
-      endTime: null,
+      endTime: "2026-07-10T00:00",
       type: "NOTE",
       data: { text: "A **note**" },
     });

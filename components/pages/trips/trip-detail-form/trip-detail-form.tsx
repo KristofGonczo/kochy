@@ -79,13 +79,14 @@ const TripDetailForm = ({
   previewLabel: string;
   children: ReactNode;
 }) => {
+  const parsedDefaultDate = defaultDate ? parseDateOnly(defaultDate) : undefined;
   const defaultValue: DateRange | undefined = startTime
     ? {
         from: parseDateTimeLocal(startTime),
         ...(endTime ? { to: parseDateTimeLocal(endTime) } : {}),
       }
-    : !endTime && defaultDate
-      ? { from: parseDateOnly(defaultDate) }
+    : !endTime && parsedDefaultDate
+      ? { from: parsedDefaultDate, to: parsedDefaultDate }
       : undefined;
   const defaultEndValue =
     !startTime && endTime ? parseDateTimeLocal(endTime) : undefined;
