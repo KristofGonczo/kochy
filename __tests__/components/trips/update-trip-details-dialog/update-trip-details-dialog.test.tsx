@@ -2,7 +2,7 @@ import UpdateTripDetailsDialog from "@/components/pages/trips/update-trip-detail
 import { createTestRouter, renderWithProviders } from "@/jest.setup";
 import { tripDetail } from "@/db/schema";
 import messages from "@/messages/en.json";
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { InferSelectModel } from "drizzle-orm/table";
 
@@ -19,7 +19,7 @@ let mutationState: {
   error: Error | null;
   isError: boolean;
   isPending: boolean;
-  mutate: jest.Mock;
+  mutateAsync: jest.Mock;
   reset: jest.Mock;
 };
 
@@ -42,18 +42,18 @@ jest.mock("@/components/date-picker/date-picker", () => ({
       <>
         {defaultValue?.from && (
           <input
-            type="hidden"
+            type="text"
+            aria-label="Start time"
             name={`${name}From`}
-            value={formatValue(defaultValue.from)}
-            readOnly
+            defaultValue={formatValue(defaultValue.from)}
           />
         )}
         {endValue && (
           <input
-            type="hidden"
+            type="text"
+            aria-label="End time"
             name={`${name}To`}
-            value={formatValue(endValue)}
-            readOnly
+            defaultValue={formatValue(endValue)}
           />
         )}
       </>
@@ -100,7 +100,7 @@ describe("UpdateTripDetailsDialog", () => {
       error: null,
       isError: false,
       isPending: false,
-      mutate: jest.fn(),
+      mutateAsync: jest.fn().mockResolvedValue(undefined),
       reset: jest.fn(),
     };
     mockMutationOptions.mockImplementation((options) => options);
@@ -147,16 +147,17 @@ describe("UpdateTripDetailsDialog", () => {
       }),
     );
 
-    expect(mutationState.mutate).toHaveBeenCalledWith({
-      id: 42,
-      tripId: 7,
-      title: "Updated dinner",
-      startTime: "2026-07-12T18:00",
-      endTime: "2026-07-12T20:00",
-      type: "NOTE",
-      data: { text: "Updated **reservation**" },
-    });
-
+    await waitFor(() =>
+      expect(mutationState.mutateAsync).toHaveBeenCalledWith({
+        id: 42,
+        tripId: 7,
+        title: "Updated dinner",
+        startTime: "2026-07-12T18:00",
+        endTime: "2026-07-12T20:00",
+        type: "NOTE",
+        data: { text: "Updated **reservation**" },
+      }),
+    );
     const onSuccess = mockMutationOptions.mock.calls[0][0].onSuccess;
     onSuccess();
     expect(mockQueryKey).toHaveBeenCalledWith({ tripId: 7 });
@@ -193,7 +194,7 @@ describe("UpdateTripDetailsDialog", () => {
       }),
     );
 
-    expect(mutationState.mutate).toHaveBeenCalledWith({
+    expect(mutationState.mutateAsync).toHaveBeenCalledWith({
       id: 42,
       tripId: 7,
       title: "",
@@ -202,6 +203,63 @@ describe("UpdateTripDetailsDialog", () => {
       type: "NOTE",
       data: { text: "" },
     });
+  });
+
+  it("preserves submitted fields and shows the error when an update fails", async () => {
+    const user = userEvent.setup();
+    mutationState.mutateAsync.mockRejectedValue(new Error("Update failed"));
+    renderWithProviders(
+      <UpdateTripDetailsDialog
+        detail={detail}
+        open
+        onOpenChange={jest.fn()}
+      />,
+      mockRouter,
+    );
+
+    fireEvent.change(
+      screen.getByRole("textbox", {
+        name: messages.UpdateTripDetailsDialog.detailTitle,
+      }),
+      { target: { value: "Updated dinner" } },
+    );
+    fireEvent.change(
+      screen.getByRole("textbox", { name: messages.UpdateTripDetailsDialog.text }),
+      { target: { value: "Updated **reservation**" } },
+    );
+    fireEvent.change(screen.getByRole("textbox", { name: "Start time" }), {
+      target: { value: "2026-07-12T19:00" },
+    });
+    fireEvent.change(screen.getByRole("textbox", { name: "End time" }), {
+      target: { value: "2026-07-12T21:00" },
+    });
+    await user.click(
+      screen.getByRole("button", {
+        name: messages.UpdateTripDetailsDialog.save,
+      }),
+    );
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Update failed");
+    expect(
+      screen.getByRole("textbox", {
+        name: messages.UpdateTripDetailsDialog.detailTitle,
+      }),
+    ).toHaveValue("Updated dinner");
+    expect(
+      screen.getByRole("textbox", { name: messages.UpdateTripDetailsDialog.text }),
+    ).toHaveValue("Updated **reservation**");
+    expect(screen.getByRole("textbox", { name: "Start time" })).toHaveValue(
+      "2026-07-12T19:00",
+    );
+    expect(screen.getByRole("textbox", { name: "End time" })).toHaveValue(
+      "2026-07-12T21:00",
+    );
+    expect(mutationState.mutateAsync).toHaveBeenCalledWith(
+      expect.objectContaining({
+        startTime: "2026-07-12T19:00",
+        endTime: "2026-07-12T21:00",
+      }),
+    );
   });
 
   it("opens directly on note details without allowing its type to change", async () => {
@@ -240,7 +298,7 @@ describe("UpdateTripDetailsDialog", () => {
       }),
     );
 
-    expect(mutationState.mutate).toHaveBeenCalledWith({
+    expect(mutationState.mutateAsync).toHaveBeenCalledWith({
       id: 42,
       tripId: 7,
       title: "Dinner",
@@ -272,7 +330,7 @@ describe("UpdateTripDetailsDialog", () => {
       }),
     );
 
-    expect(mutationState.mutate).toHaveBeenCalledWith({
+    expect(mutationState.mutateAsync).toHaveBeenCalledWith({
       id: 42,
       tripId: 7,
       title: "Dinner",

@@ -16,6 +16,41 @@ import { useTRPC } from "@/trpc/client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
+import { startTransition, useActionState } from "react";
+
+type SubmittedValues = {
+  title: string;
+  text: string;
+  startTime: string;
+  endTime: string;
+};
+
+type UpdateActionState = {
+  errorMessage: string | null;
+  values: SubmittedValues | null;
+  submissionCount: number;
+};
+
+type UpdateActionPayload = FormData | { type: "reset" };
+
+const initialActionState: UpdateActionState = {
+  errorMessage: null,
+  values: null,
+  submissionCount: 0,
+};
+
+const getFormValue = (formData: FormData, name: string) => {
+  const value = formData.get(name);
+  return typeof value === "string" ? value : "";
+};
+
+const getDetailText = (detail: TripDetail) =>
+  typeof detail.data === "object" &&
+  detail.data !== null &&
+  "text" in detail.data &&
+  typeof detail.data.text === "string"
+    ? detail.data.text
+    : "";
 
 const UpdateTripDetailsDialog = ({
   detail,
@@ -43,34 +78,60 @@ const UpdateTripDetailsDialog = ({
     }),
   );
 
+  const [actionState, formAction, isPending] = useActionState(
+    async (
+      previousState: UpdateActionState,
+      payload: UpdateActionPayload,
+    ): Promise<UpdateActionState> => {
+      if (!(payload instanceof FormData)) {
+        return initialActionState;
+      }
+
+      const values = {
+        title: getFormValue(payload, "title"),
+        text: getFormValue(payload, "text"),
+        startTime: getFormValue(payload, "timeFrom"),
+        endTime: getFormValue(payload, "timeTo"),
+      };
+
+      try {
+        await updateTripDetail.mutateAsync({
+          id: detail.id,
+          tripId: detail.tripId,
+          type: detail.type,
+          title: values.title,
+          startTime: values.startTime || null,
+          endTime: values.endTime || null,
+          data: { text: values.text },
+        });
+
+        return {
+          errorMessage: null,
+          values: null,
+          submissionCount: previousState.submissionCount + 1,
+        };
+      } catch (error) {
+        if (!(error instanceof Error)) {
+          throw error;
+        }
+
+        return {
+          errorMessage: error.message,
+          values,
+          submissionCount: previousState.submissionCount + 1,
+        };
+      }
+    },
+    initialActionState,
+  );
+
   const handleOpenChange = (isOpen: boolean) => {
     onOpenChange(isOpen);
     if (!isOpen) {
       updateTripDetail.reset();
+      startTransition(() => formAction({ type: "reset" }));
     }
   };
-
-  const handleSubmit = (formData: FormData) => {
-    const title = formData.get("title") as string | null;
-    const text = formData.get("text") as string | null;
-    const startTime = formData.get("timeFrom");
-    const endTime = formData.get("timeTo");
-
-    updateTripDetail.mutate({
-      id: detail.id,
-      tripId: detail.tripId,
-      title: title ?? "",
-      startTime:
-        typeof startTime === "string" && startTime !== "" ? startTime : null,
-      endTime: typeof endTime === "string" && endTime !== "" ? endTime : null,
-      type: detail.type,
-      data: { text: text ?? "" },
-    });
-  };
-
-  const errorMessage = updateTripDetail.isError
-    ? updateTripDetail.error.message
-    : null;
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
@@ -80,37 +141,30 @@ const UpdateTripDetailsDialog = ({
           <DialogDescription>{t("description")}</DialogDescription>
         </DialogHeader>
         <TripDetailForm
-          key={`${detail.id}-${open}`}
+          key={`${detail.id}-${open}-${actionState.submissionCount}`}
           type={detail.type}
-          startTime={detail.startTime}
-          endTime={detail.endTime}
+          startTime={actionState.values?.startTime ?? detail.startTime}
+          endTime={actionState.values?.endTime ?? detail.endTime}
           defaultDate={null}
-          initialTitle={detail.title}
-          initialText={
-            typeof detail.data === "object" &&
-            detail.data !== null &&
-            "text" in detail.data &&
-            typeof detail.data.text === "string"
-              ? detail.data.text
-              : ""
-          }
-          onSubmit={handleSubmit}
+          initialTitle={actionState.values?.title ?? detail.title}
+          initialText={actionState.values?.text ?? getDetailText(detail)}
+          onSubmit={(formData) => formAction(formData)}
           startTimeLabel={t("startTime")}
           endTimeLabel={t("endTime")}
           detailTitleLabel={t("detailTitle")}
           textLabel={t("text")}
           previewLabel={t("preview")}
         >
-          {errorMessage && (
+          {actionState.errorMessage && (
             <p role="alert" className="text-sm text-destructive">
-              {errorMessage}
+              {actionState.errorMessage}
             </p>
           )}
           <DialogFooter>
             <DialogClose render={<Button type="button" variant="outline" />}>
               {t("cancel")}
             </DialogClose>
-            <Button type="submit" disabled={updateTripDetail.isPending}>
+            <Button type="submit" disabled={isPending}>
               {t("save")}
             </Button>
           </DialogFooter>
