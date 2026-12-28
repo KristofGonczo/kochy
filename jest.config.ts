@@ -10,6 +10,7 @@ const config: Config = {
   setupFilesAfterEnv: ["<rootDir>/jest.setup.ts"],
   moduleNameMapper: {
     "^@/(.*)$": "<rootDir>/$1",
+    "^react-markdown$": "<rootDir>/__tests__/mocks/react-markdown.tsx",
   },
   collectCoverage: true,
   collectCoverageFrom: [
