@@ -3,6 +3,7 @@ import { renderWithProviders } from "@/jest.setup";
 import { caller } from "@/trpc/server";
 import { TRPCError } from "@trpc/server";
 import { screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { InferSelectModel } from "drizzle-orm/table";
 import { tripDetail } from "@/db/schema";
 import { notFound } from "next/navigation";
@@ -22,14 +23,34 @@ jest.mock(
   "@/components/pages/trips/new-trip-details-dialog/new-trip-details-dialog",
   () => ({
     __esModule: true,
-    default: ({ triggerLabel }: { triggerLabel: string }) => (
-      <button>{triggerLabel}</button>
+    default: ({
+      triggerLabel,
+      date,
+    }: {
+      triggerLabel?: string;
+      date: string | null;
+    }) => (
+      <button
+        data-trigger-label={triggerLabel ? "labeled" : "icon"}
+        data-date={date ?? "general"}
+        aria-label="Add itinerary item"
+      >
+        {triggerLabel ?? "+"}
+      </button>
     ),
   }),
 );
 
 jest.mock(
   "@/components/pages/trips/delete-trip-detail-dialog/delete-trip-detail-dialog",
+  () => ({
+    __esModule: true,
+    default: () => null,
+  }),
+);
+
+jest.mock(
+  "@/components/pages/trips/update-trip-details-dialog/update-trip-details-dialog",
   () => ({
     __esModule: true,
     default: () => null,
@@ -67,6 +88,7 @@ describe("Trip details page", () => {
   });
 
   it("loads the trip details and renders general and date-specific details", async () => {
+    const user = userEvent.setup();
     getTripMock.mockResolvedValue({
       id: 42,
       ownerId: "user-1",
@@ -83,7 +105,7 @@ describe("Trip details page", () => {
       undated: [createTripDetail(2, null, "Trip-wide detail")],
     });
 
-    renderWithProviders(
+    const { container } = renderWithProviders(
       await Page({ params: Promise.resolve({ tripId: "42" }) }),
     );
 
@@ -94,12 +116,32 @@ describe("Trip details page", () => {
     ).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "General details" })).toBeInTheDocument();
     expect(screen.getByText(/"Trip-wide detail"/)).toBeInTheDocument();
+    expect(
+      container.querySelector(
+        'button[data-trigger-label="icon"][data-date="general"]',
+      ),
+    ).toBeInTheDocument();
+    expect(
+      container.querySelector(
+        'button[data-trigger-label="icon"][data-date="2026-05-12"]',
+      ),
+    ).toBeInTheDocument();
 
     const tuesdayContent = screen
       .getByText(/"Tuesday detail"/)
       .closest('[data-slot="collapsible"]');
     expect(tuesdayContent).toHaveTextContent("Tuesday, May 12");
     expect(tuesdayContent).not.toHaveTextContent("Trip-wide detail");
+    const tuesdayAddButton = tuesdayContent?.querySelector(
+      'button[data-trigger-label="icon"]',
+    );
+    expect(tuesdayAddButton).toBeInTheDocument();
+    expect(tuesdayAddButton?.nextElementSibling).toHaveAttribute("aria-label");
+    const tuesdayCollapseTrigger = tuesdayAddButton?.nextElementSibling;
+    expect(tuesdayCollapseTrigger).toHaveAttribute("aria-expanded", "true");
+    expect(tuesdayCollapseTrigger).toHaveClass("aria-expanded:bg-transparent");
+    await user.click(tuesdayAddButton!);
+    expect(tuesdayCollapseTrigger).toHaveAttribute("aria-expanded", "true");
 
     expect(
       screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent),

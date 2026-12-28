@@ -62,6 +62,7 @@
   },
   "Trip": {
     "generalDetails": "Általános részletek",
+    "toggleDay": "{date} megnyitása vagy bezárása",
     "tripWideEmpty": "Ehhez az utazáshoz még nincsenek általános részletek hozzáadva.",
     "dayEmpty": "Ehhez a naphoz még nincsenek programpontok hozzáadva."
   },

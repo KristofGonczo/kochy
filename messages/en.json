@@ -62,6 +62,7 @@
   },
   "Trip": {
     "generalDetails": "General details",
+    "toggleDay": "Toggle {date}",
     "tripWideEmpty": "No general details have been added to this trip yet.",
     "dayEmpty": "No itinerary items have been added for this day yet."
   },
