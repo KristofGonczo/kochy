@@ -148,7 +148,7 @@ const UpdateTripDetailsDialog = ({
           defaultDate={null}
           initialTitle={actionState.values?.title ?? detail.title}
           initialText={actionState.values?.text ?? getDetailText(detail)}
-          onSubmit={(formData) => formAction(formData)}
+          formAction={formAction}
           startTimeLabel={t("startTime")}
           endTimeLabel={t("endTime")}
           detailTitleLabel={t("detailTitle")}

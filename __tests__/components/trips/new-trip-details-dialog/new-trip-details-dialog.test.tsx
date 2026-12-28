@@ -1,7 +1,7 @@
 import NewTripDetailsDialog from "@/components/pages/trips/new-trip-details-dialog/new-trip-details-dialog";
 import { createTestRouter, renderWithProviders } from "@/jest.setup";
 import messages from "@/messages/en.json";
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 const mockMutationOptions = jest.fn();
@@ -17,7 +17,7 @@ let mutationState: {
   error: Error | null;
   isError: boolean;
   isPending: boolean;
-  mutate: jest.Mock;
+  mutateAsync: jest.Mock;
   reset: jest.Mock;
 };
 
@@ -38,22 +38,18 @@ jest.mock("@/components/date-picker/date-picker", () => ({
 
     return (
       <>
-        {defaultValue?.from && (
-          <input
-            type="hidden"
-            name={`${name}From`}
-            value={formatValue(defaultValue.from)}
-            readOnly
-          />
-        )}
-        {endValue && (
-          <input
-            type="hidden"
-            name={`${name}To`}
-            value={formatValue(endValue)}
-            readOnly
-          />
-        )}
+        <input
+          type="text"
+          aria-label="Start time"
+          name={`${name}From`}
+          defaultValue={defaultValue?.from ? formatValue(defaultValue.from) : ""}
+        />
+        <input
+          type="text"
+          aria-label="End time"
+          name={`${name}To`}
+          defaultValue={endValue ? formatValue(endValue) : ""}
+        />
       </>
     );
   },
@@ -86,7 +82,7 @@ describe("NewTripDetailsDialog", () => {
       error: null,
       isError: false,
       isPending: false,
-      mutate: jest.fn(),
+      mutateAsync: jest.fn().mockResolvedValue(undefined),
       reset: jest.fn(),
     };
     mockMutationOptions.mockImplementation((options) => options);
@@ -127,14 +123,67 @@ describe("NewTripDetailsDialog", () => {
       screen.getByRole("button", { name: messages.NewTripDetailsDialog.save }),
     );
 
-    expect(mutationState.mutate).toHaveBeenCalledWith({
-      tripId: 7,
-      title: "Lisbon dinner",
-      startTime: "2026-07-10T00:00",
-      endTime: "2026-07-10T00:00",
-      type: "NOTE",
-      data: { text: "A **note**" },
+    await waitFor(() =>
+      expect(mutationState.mutateAsync).toHaveBeenCalledWith({
+        tripId: 7,
+        title: "Lisbon dinner",
+        startTime: "2026-07-10T00:00",
+        endTime: "2026-07-10T00:00",
+        type: "NOTE",
+        data: { text: "A **note**" },
+      }),
+    );
+  });
+
+  it("preserves submitted fields and shows the error when creation fails", async () => {
+    const user = userEvent.setup();
+    mutationState.mutateAsync.mockRejectedValue(new Error("Create failed"));
+    renderWithProviders(
+      <NewTripDetailsDialog tripId={7} defaultDate="2026-07-10" />,
+      mockRouter,
+    );
+
+    await user.click(
+      screen.getByRole("button", { name: messages.NewTripDetailsDialog.open }),
+    );
+    await user.click(
+      screen.getByRole("button", { name: messages.NewTripDetailsDialog.continue }),
+    );
+    fireEvent.change(
+      screen.getByRole("textbox", {
+        name: messages.NewTripDetailsDialog.detailTitle,
+      }),
+      { target: { value: "Lisbon dinner" } },
+    );
+    fireEvent.change(
+      screen.getByRole("textbox", { name: messages.NewTripDetailsDialog.text }),
+      { target: { value: "A **note**" } },
+    );
+    fireEvent.change(screen.getByRole("textbox", { name: "Start time" }), {
+      target: { value: "2026-07-10T18:00" },
     });
+    fireEvent.change(screen.getByRole("textbox", { name: "End time" }), {
+      target: { value: "2026-07-10T20:00" },
+    });
+    await user.click(
+      screen.getByRole("button", { name: messages.NewTripDetailsDialog.save }),
+    );
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Create failed");
+    expect(
+      screen.getByRole("textbox", {
+        name: messages.NewTripDetailsDialog.detailTitle,
+      }),
+    ).toHaveValue("Lisbon dinner");
+    expect(
+      screen.getByRole("textbox", { name: messages.NewTripDetailsDialog.text }),
+    ).toHaveValue("A **note**");
+    expect(screen.getByRole("textbox", { name: "Start time" })).toHaveValue(
+      "2026-07-10T18:00",
+    );
+    expect(screen.getByRole("textbox", { name: "End time" })).toHaveValue(
+      "2026-07-10T20:00",
+    );
   });
 
   it("shows a Markdown preview on the details page", async () => {

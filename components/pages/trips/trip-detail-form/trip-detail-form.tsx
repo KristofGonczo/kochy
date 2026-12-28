@@ -61,7 +61,7 @@ const TripDetailForm = ({
   defaultDate,
   initialTitle,
   initialText,
-  onSubmit,
+  formAction,
   startTimeLabel,
   endTimeLabel,
   detailTitleLabel,
@@ -75,7 +75,7 @@ const TripDetailForm = ({
   defaultDate: string | null;
   initialTitle?: string;
   initialText?: string;
-  onSubmit: (formData: FormData) => void;
+  formAction: (formData: FormData) => void;
   startTimeLabel: string;
   endTimeLabel: string;
   detailTitleLabel: string;
@@ -99,7 +99,7 @@ const TripDetailForm = ({
   const TypeFields = detailFields[type];
 
   return (
-    <Form action={onSubmit}>
+    <Form action={formAction}>
       <FieldGroup>
         <Field>
           <FieldLabel htmlFor="detail-title">{detailTitleLabel}</FieldLabel>

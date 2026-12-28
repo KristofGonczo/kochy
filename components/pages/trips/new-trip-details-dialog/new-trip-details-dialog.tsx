@@ -18,9 +18,35 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Check, FileText, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { startTransition, useActionState, useState } from "react";
 
 type TripDetailType = (typeof tripDetailType.enumValues)[number];
+
+type SubmittedValues = {
+  title: string;
+  text: string;
+  startTime: string;
+  endTime: string;
+};
+
+type CreateActionState = {
+  errorMessage: string | null;
+  values: SubmittedValues | null;
+  submissionCount: number;
+};
+
+type CreateActionPayload = FormData | { type: "reset" };
+
+const initialActionState: CreateActionState = {
+  errorMessage: null,
+  values: null,
+  submissionCount: 0,
+};
+
+const getFormValue = (formData: FormData, name: string) => {
+  const value = formData.get(name);
+  return typeof value === "string" ? value : "";
+};
 
 const detailTypes = [
   { value: "NOTE", label: "note" },
@@ -50,6 +76,8 @@ const NewTripDetailsDialog = ({
           queryKey: trpc.tripDetails.list.queryKey({ tripId }),
         });
         setOpen(false);
+        setStep("type");
+        setSelectedType("NOTE");
         router.refresh();
       },
     }),
@@ -60,26 +88,51 @@ const NewTripDetailsDialog = ({
   const [step, setStep] = useState<"type" | "details">("type");
   const [selectedType, setSelectedType] = useState<TripDetailType>("NOTE");
 
-  const handleSubmit = (formData: FormData) => {
-    const title = formData.get("title") as string | null;
-    const text = formData.get("text") as string | null;
-    const startTime = formData.get("timeFrom");
-    const endTime = formData.get("timeTo");
+  const [actionState, formAction, isPending] = useActionState(
+    async (
+      previousState: CreateActionState,
+      payload: CreateActionPayload,
+    ): Promise<CreateActionState> => {
+      if (!(payload instanceof FormData)) {
+        return initialActionState;
+      }
 
-    createTripDetail.mutate({
-      tripId,
-      title: title ?? "",
-      startTime:
-        typeof startTime === "string" && startTime !== "" ? startTime : null,
-      endTime: typeof endTime === "string" && endTime !== "" ? endTime : null,
-      type: selectedType,
-      data: { text: text ?? "" },
-    });
-  };
+      const values = {
+        title: getFormValue(payload, "title"),
+        text: getFormValue(payload, "text"),
+        startTime: getFormValue(payload, "timeFrom"),
+        endTime: getFormValue(payload, "timeTo"),
+      };
 
-  const errorMessage = createTripDetail.isError
-    ? createTripDetail.error.message
-    : null;
+      try {
+        await createTripDetail.mutateAsync({
+          tripId,
+          title: values.title,
+          startTime: values.startTime || null,
+          endTime: values.endTime || null,
+          type: selectedType,
+          data: { text: values.text },
+        });
+
+        return {
+          errorMessage: null,
+          values: null,
+          submissionCount: previousState.submissionCount + 1,
+        };
+      } catch (error) {
+        if (!(error instanceof Error)) {
+          throw error;
+        }
+
+        return {
+          errorMessage: error.message,
+          values,
+          submissionCount: previousState.submissionCount + 1,
+        };
+      }
+    },
+    initialActionState,
+  );
 
   return (
     <Dialog
@@ -90,6 +143,7 @@ const NewTripDetailsDialog = ({
           setStep("type");
           setSelectedType("NOTE");
           createTripDetail.reset();
+          startTransition(() => formAction({ type: "reset" }));
         }
       }}
     >
@@ -153,18 +207,23 @@ const NewTripDetailsDialog = ({
           </>
         ) : (
           <TripDetailForm
+            key={`${open}-${actionState.submissionCount}`}
             type={selectedType}
-            defaultDate={defaultDate}
-            onSubmit={handleSubmit}
+            startTime={actionState.values?.startTime}
+            endTime={actionState.values?.endTime}
+            defaultDate={actionState.values ? null : defaultDate}
+            initialTitle={actionState.values?.title}
+            initialText={actionState.values?.text}
+            formAction={formAction}
             startTimeLabel={t("startTime")}
             endTimeLabel={t("endTime")}
             detailTitleLabel={t("detailTitle")}
             textLabel={t("text")}
             previewLabel={t("preview")}
           >
-            {errorMessage && (
+            {actionState.errorMessage && (
               <p role="alert" className="text-sm text-destructive">
-                {errorMessage}
+                {actionState.errorMessage}
               </p>
             )}
             <DialogFooter>
@@ -175,7 +234,7 @@ const NewTripDetailsDialog = ({
               >
                 {t("back")}
               </Button>
-              <Button type="submit" disabled={createTripDetail.isPending}>
+              <Button type="submit" disabled={isPending}>
                 {t("save")}
               </Button>
             </DialogFooter>
