@@ -32,7 +32,16 @@ const throwTripDetailDatabaseError = (error: unknown): never => {
 };
 
 const tripDetailDataSchemas = {
-  NOTE: z.object({ text: z.string() }),
+  NOTE: z.object(
+    {
+      text: z
+        .string({ message: "TripDetails.textRequired" })
+        .refine((text) => text.trim().length > 0, {
+          message: "TripDetails.textRequired",
+        }),
+    },
+    { message: "TripDetails.invalidData" },
+  ),
 } satisfies Record<TripDetailType, z.ZodType>;
 
 const validateDetailData = <T extends { type: TripDetailType; data: unknown }>(
@@ -73,20 +82,45 @@ const validateDetailInput = <
 };
 
 const detailInputShape = {
-  tripId: z.number().int().positive(),
-  startTime: z.iso.datetime({ local: true }).nullable().optional(),
-  endTime: z.iso.datetime({ local: true }).nullable().optional(),
-  type: z.enum(tripDetailType.enumValues),
-  data: z.json(),
+  tripId: z
+    .number({ message: "TripDetails.invalidTripId" })
+    .int({ message: "TripDetails.invalidTripId" })
+    .positive({ message: "TripDetails.invalidTripId" }),
+  startTime: z
+    .iso.datetime({ local: true, message: "TripDetails.invalidStartTime" })
+    .nullable()
+    .optional(),
+  endTime: z
+    .iso.datetime({ local: true, message: "TripDetails.invalidEndTime" })
+    .nullable()
+    .optional(),
+  type: z.enum(tripDetailType.enumValues, {
+    message: "TripDetails.invalidType",
+  }),
+  title: z
+    .string({ message: "TripDetails.titleRequired" })
+    .trim()
+    .min(1, { message: "TripDetails.titleRequired" }),
+  data: z.json({ message: "TripDetails.invalidData" }),
 };
 
 const detailInput = z
-  .object(detailInputShape)
+  .object(detailInputShape, { message: "TripDetails.invalidInput" })
   .transform(validateDetailInput);
 
 export const tripDetailsRouter = {
   list: protectedProcedure
-    .input(z.object({ tripId: z.number().int().positive() }))
+    .input(
+      z.object(
+        {
+          tripId: z
+            .number({ message: "TripDetails.invalidTripId" })
+            .int({ message: "TripDetails.invalidTripId" })
+            .positive({ message: "TripDetails.invalidTripId" }),
+        },
+        { message: "TripDetails.invalidInput" },
+      ),
+    )
     .query(async ({ ctx, input }) => {
       const details = await ctx.runAsUser((tx) =>
         tx.select().from(tripDetail).where(eq(tripDetail.tripId, input.tripId)),
@@ -126,7 +160,16 @@ export const tripDetailsRouter = {
   update: protectedProcedure
     .input(
       z
-        .object({ ...detailInputShape, id: z.number().int().positive() })
+        .object(
+          {
+            ...detailInputShape,
+            id: z
+              .number({ message: "TripDetails.invalidDetailId" })
+              .int({ message: "TripDetails.invalidDetailId" })
+              .positive({ message: "TripDetails.invalidDetailId" }),
+          },
+          { message: "TripDetails.invalidInput" },
+        )
         .transform(validateDetailInput),
     )
     .mutation(async ({ ctx, input }) =>
@@ -151,7 +194,17 @@ export const tripDetailsRouter = {
       }),
     ),
   delete: protectedProcedure
-    .input(z.object({ id: z.number().positive() }))
+    .input(
+      z.object(
+        {
+          id: z
+            .number({ message: "TripDetails.invalidDetailId" })
+            .int({ message: "TripDetails.invalidDetailId" })
+            .positive({ message: "TripDetails.invalidDetailId" }),
+        },
+        { message: "TripDetails.invalidInput" },
+      ),
+    )
     .mutation(async ({ ctx, input }) =>
       ctx.runAsUser((tx) =>
         tx.delete(tripDetail).where(eq(tripDetail.id, input.id)),

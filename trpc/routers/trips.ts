@@ -5,9 +5,29 @@ import { InferSelectModel } from "drizzle-orm/table";
 import { z } from "zod";
 import { protectedProcedure } from "../init";
 
+const tripIdSchema = z
+  .number({ message: "Trips.invalidId" })
+  .int({ message: "Trips.invalidId" })
+  .positive({ message: "Trips.invalidId" });
+
+const tripNameSchema = z
+  .string({ message: "Trips.nameRequired" })
+  .trim()
+  .min(1, { message: "Trips.nameRequired" });
+
+const tripStartDateSchema = z
+  .iso.date({ message: "Trips.invalidStartDate" })
+  .nonoptional({ message: "Trips.fromRequired" });
+
+const tripEndDateSchema = z
+  .iso.date({ message: "Trips.invalidEndDate" })
+  .nonoptional({ message: "Trips.toRequired" });
+
 export const tripsRouter = {
   get: protectedProcedure
-    .input(z.object({ id: z.number().int().positive() }))
+    .input(
+      z.object({ id: tripIdSchema }, { message: "Trips.invalidInput" }),
+    )
     .query(
       async ({ ctx, input }): Promise<InferSelectModel<typeof trip>> => {
         const [foundTrip] = await ctx.runAsUser((tx) =>
@@ -32,11 +52,14 @@ export const tripsRouter = {
   create: protectedProcedure
     .input(
       z
-        .object({
-          name: z.string().trim().min(1, { message: "Trips.nameRequired" }),
-          from: z.iso.date().nonoptional({ message: "Trips.fromRequired" }),
-          to: z.iso.date().nonoptional({ message: "Trips.toRequired" }),
-        })
+        .object(
+          {
+            name: tripNameSchema,
+            from: tripStartDateSchema,
+            to: tripEndDateSchema,
+          },
+          { message: "Trips.invalidInput" },
+        )
         .refine((input) => input.from <= input.to, {
           path: ["to"],
           message: "Trips.toBeforeFrom",
@@ -60,12 +83,15 @@ export const tripsRouter = {
   update: protectedProcedure
     .input(
       z
-        .object({
-          id: z.number().int().positive(),
-          name: z.string().trim().min(1, { message: "Trips.nameRequired" }),
-          from: z.iso.date().nonoptional({ message: "Trips.fromRequired" }),
-          to: z.iso.date().nonoptional({ message: "Trips.toRequired" }),
-        })
+        .object(
+          {
+            id: tripIdSchema,
+            name: tripNameSchema,
+            from: tripStartDateSchema,
+            to: tripEndDateSchema,
+          },
+          { message: "Trips.invalidInput" },
+        )
         .refine((input) => input.from <= input.to, {
           path: ["to"],
           message: "Trips.toBeforeFrom",
@@ -104,7 +130,9 @@ export const tripsRouter = {
       }),
     ),
   delete: protectedProcedure
-    .input(z.object({ id: z.number().positive() }))
+    .input(
+      z.object({ id: tripIdSchema }, { message: "Trips.invalidInput" }),
+    )
     .mutation(async ({ ctx, input }) => {
       return await ctx.runAsUser((tx) =>
         tx.delete(trip).where(eq(trip.id, input.id)),

@@ -1,17 +1,30 @@
 {
   "Backend": {
     "internalServerError": "Internal server error.",
-    "nameRequired": "Name is required.",
-    "fromRequired": "The start date is required.",
-    "toRequired": "The end date is required.",
-    "toBeforeFrom": "The end date cannot be before the start date.",
     "Trips": {
+      "nameRequired": "Name is required.",
+      "fromRequired": "The start date is required.",
+      "toRequired": "The end date is required.",
+      "toBeforeFrom": "The end date cannot be before the start date.",
+      "invalidInput": "Enter valid trip details.",
+      "invalidId": "The trip identifier is invalid.",
+      "invalidStartDate": "Enter a valid start date.",
+      "invalidEndDate": "Enter a valid end date.",
       "dateRangeConflictsWithItems": "The trip dates cannot be changed because an itinerary item falls outside the new date range."
     },
     "TripDetails": {
       "dateOutOfRange": "The itinerary item date must be within the trip date range.",
       "endBeforeStart": "The end time cannot be before the start time.",
-      "tripNotFound": "The trip could not be found."
+      "tripNotFound": "The trip could not be found.",
+      "invalidInput": "Enter valid itinerary item details.",
+      "invalidTripId": "The trip identifier is invalid.",
+      "invalidDetailId": "The itinerary item identifier is invalid.",
+      "invalidStartTime": "Enter a valid start time.",
+      "invalidEndTime": "Enter a valid end time.",
+      "invalidType": "Choose a valid itinerary item type.",
+      "titleRequired": "Enter a title for this itinerary item.",
+      "invalidData": "Enter valid itinerary item data.",
+      "textRequired": "Enter text for this note."
     }
   },
   "Login": {
@@ -77,6 +90,7 @@
     "description": "Add the details for this itinerary item.",
     "startTime": "Start time",
     "endTime": "End time",
+    "detailTitle": "Title",
     "type": "Type",
     "note": "Note",
     "text": "Text (Markdown)",
@@ -84,8 +98,7 @@
     "continue": "Continue",
     "back": "Back",
     "cancel": "Cancel",
-    "save": "Save",
-    "invalidText": "Enter text for this note."
+    "save": "Save"
   },
   "TripCardActions": {
     "edit": "Edit",
@@ -101,11 +114,11 @@
     "description": "Update the details for this itinerary item.",
     "startTime": "Start time",
     "endTime": "End time",
+    "detailTitle": "Title",
     "text": "Text (Markdown)",
     "preview": "Preview",
     "cancel": "Cancel",
-    "save": "Save",
-    "invalidText": "Enter text for this note."
+    "save": "Save"
   },
   "DeleteTripDetailDialog": {
     "title": "Delete itinerary item",
