@@ -87,6 +87,7 @@ const detail: InferSelectModel<typeof tripDetail> = {
   startTime: "2026-07-12 18:00:00",
   endTime: "2026-07-12 20:00:00",
   type: "NOTE",
+  title: "Dinner",
   data: { text: "Dinner reservation" },
   createdAt: new Date("2026-01-01T00:00:00Z"),
   updatedAt: new Date("2026-01-01T00:00:00Z"),
@@ -116,16 +117,30 @@ describe("UpdateTripDetailsDialog", () => {
       mockRouter,
     );
 
-    expect(screen.getByRole("textbox")).toHaveValue("Dinner reservation");
+    expect(
+      screen.getByRole("textbox", {
+        name: messages.UpdateTripDetailsDialog.detailTitle,
+      }),
+    ).toHaveValue("Dinner");
+    expect(
+      screen.getByRole("textbox", { name: messages.UpdateTripDetailsDialog.text }),
+    ).toHaveValue("Dinner reservation");
     expect(document.querySelector('input[name="timeFrom"]')).toHaveValue(
       "2026-07-12T18:00",
     );
     expect(document.querySelector('input[name="timeTo"]')).toHaveValue(
       "2026-07-12T20:00",
     );
-    fireEvent.change(screen.getByRole("textbox"), {
-      target: { value: "Updated **reservation**" },
-    });
+    fireEvent.change(
+      screen.getByRole("textbox", {
+        name: messages.UpdateTripDetailsDialog.detailTitle,
+      }),
+      { target: { value: "Updated dinner" } },
+    );
+    fireEvent.change(
+      screen.getByRole("textbox", { name: messages.UpdateTripDetailsDialog.text }),
+      { target: { value: "Updated **reservation**" } },
+    );
     await user.click(
       screen.getByRole("button", {
         name: messages.UpdateTripDetailsDialog.save,
@@ -135,6 +150,7 @@ describe("UpdateTripDetailsDialog", () => {
     expect(mutationState.mutate).toHaveBeenCalledWith({
       id: 42,
       tripId: 7,
+      title: "Updated dinner",
       startTime: "2026-07-12T18:00",
       endTime: "2026-07-12T20:00",
       type: "NOTE",
@@ -150,6 +166,44 @@ describe("UpdateTripDetailsDialog", () => {
     expect(mockRouter.refresh).toHaveBeenCalled();
   });
 
+  it("submits empty title and text for backend validation", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(
+      <UpdateTripDetailsDialog
+        detail={detail}
+        open
+        onOpenChange={jest.fn()}
+      />,
+      mockRouter,
+    );
+
+    fireEvent.change(
+      screen.getByRole("textbox", {
+        name: messages.UpdateTripDetailsDialog.detailTitle,
+      }),
+      { target: { value: "" } },
+    );
+    fireEvent.change(
+      screen.getByRole("textbox", { name: messages.UpdateTripDetailsDialog.text }),
+      { target: { value: "" } },
+    );
+    await user.click(
+      screen.getByRole("button", {
+        name: messages.UpdateTripDetailsDialog.save,
+      }),
+    );
+
+    expect(mutationState.mutate).toHaveBeenCalledWith({
+      id: 42,
+      tripId: 7,
+      title: "",
+      startTime: "2026-07-12T18:00",
+      endTime: "2026-07-12T20:00",
+      type: "NOTE",
+      data: { text: "" },
+    });
+  });
+
   it("opens directly on note details without allowing its type to change", async () => {
     renderWithProviders(
       <UpdateTripDetailsDialog
@@ -159,7 +213,11 @@ describe("UpdateTripDetailsDialog", () => {
       />,
       mockRouter,
     );
-    expect(screen.getByRole("textbox")).toBeInTheDocument();
+    expect(
+      screen.getByRole("textbox", {
+        name: messages.UpdateTripDetailsDialog.detailTitle,
+      }),
+    ).toBeInTheDocument();
     expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
     expect(screen.getByLabelText(messages.UpdateTripDetailsDialog.preview))
       .toBeInTheDocument();
@@ -185,6 +243,7 @@ describe("UpdateTripDetailsDialog", () => {
     expect(mutationState.mutate).toHaveBeenCalledWith({
       id: 42,
       tripId: 7,
+      title: "Dinner",
       startTime: null,
       endTime: null,
       type: "NOTE",
@@ -216,6 +275,7 @@ describe("UpdateTripDetailsDialog", () => {
     expect(mutationState.mutate).toHaveBeenCalledWith({
       id: 42,
       tripId: 7,
+      title: "Dinner",
       startTime: null,
       endTime: "2026-07-12T20:00",
       type: "NOTE",

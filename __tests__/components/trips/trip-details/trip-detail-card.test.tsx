@@ -55,6 +55,7 @@ const detail: InferSelectModel<typeof tripDetail> = {
   startTime: "2026-07-12 18:00:00",
   endTime: "2026-07-12 20:00:00",
   type: "NOTE",
+  title: "Dinner with friends",
   data: { text: "Dinner reservation" },
   createdAt: new Date("2026-01-01T00:00:00Z"),
   updatedAt: new Date("2026-01-01T00:00:00Z"),
@@ -83,7 +84,12 @@ describe("TripDetailCard", () => {
     const user = userEvent.setup();
     renderWithProviders(<TripDetailCard detail={detail} />);
 
-    expect(screen.getByText("NOTE")).toBeInTheDocument();
+    expect(
+      screen.getByText("Dinner with friends", {
+        selector: '[data-slot="card-title"]',
+      }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("NOTE")).not.toBeInTheDocument();
     expect(screen.getByText(/Dinner reservation/)).toBeInTheDocument();
     expect(screen.getByTestId("delete-trip-detail-dialog")).toHaveAttribute(
       "data-open",

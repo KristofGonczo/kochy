@@ -59,31 +59,27 @@ const NewTripDetailsDialog = ({
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<"type" | "details">("type");
   const [selectedType, setSelectedType] = useState<TripDetailType>("NOTE");
-  const [submissionError, setSubmissionError] = useState<string | null>(null);
 
   const handleSubmit = (formData: FormData) => {
-    setSubmissionError(null);
-    const text = formData.get("text");
-    if (typeof text !== "string") {
-      setSubmissionError(t("invalidText"));
-      return;
-    }
+    const title = formData.get("title") as string | null;
+    const text = formData.get("text") as string | null;
     const startTime = formData.get("timeFrom");
     const endTime = formData.get("timeTo");
 
     createTripDetail.mutate({
       tripId,
+      title: title ?? "",
       startTime:
         typeof startTime === "string" && startTime !== "" ? startTime : null,
       endTime: typeof endTime === "string" && endTime !== "" ? endTime : null,
       type: selectedType,
-      data: { text },
+      data: { text: text ?? "" },
     });
   };
 
-  const errorMessage =
-    submissionError ??
-    (createTripDetail.isError ? createTripDetail.error.message : null);
+  const errorMessage = createTripDetail.isError
+    ? createTripDetail.error.message
+    : null;
 
   return (
     <Dialog
@@ -94,7 +90,6 @@ const NewTripDetailsDialog = ({
           setStep("type");
           setSelectedType("NOTE");
           createTripDetail.reset();
-          setSubmissionError(null);
         }
       }}
     >
@@ -163,6 +158,7 @@ const NewTripDetailsDialog = ({
             onSubmit={handleSubmit}
             startTimeLabel={t("startTime")}
             endTimeLabel={t("endTime")}
+            detailTitleLabel={t("detailTitle")}
             textLabel={t("text")}
             previewLabel={t("preview")}
           >

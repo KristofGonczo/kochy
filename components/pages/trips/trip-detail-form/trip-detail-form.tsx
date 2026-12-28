@@ -2,6 +2,7 @@
 
 import DatePicker from "@/components/date-picker/date-picker";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { tripDetailType } from "@/db/schema";
 import { parseDateOnly, parseDateTimeLocal } from "@/lib/date";
@@ -32,7 +33,6 @@ const NoteFields = ({
       <Textarea
         id="text"
         name="text"
-        required
         rows={8}
         value={text}
         onChange={(event) => setText(event.target.value)}
@@ -59,10 +59,12 @@ const TripDetailForm = ({
   startTime,
   endTime,
   defaultDate,
+  initialTitle,
   initialText,
   onSubmit,
   startTimeLabel,
   endTimeLabel,
+  detailTitleLabel,
   textLabel,
   previewLabel,
   children,
@@ -71,15 +73,19 @@ const TripDetailForm = ({
   startTime?: string | null;
   endTime?: string | null;
   defaultDate: string | null;
+  initialTitle?: string;
   initialText?: string;
   onSubmit: (formData: FormData) => void;
   startTimeLabel: string;
   endTimeLabel: string;
+  detailTitleLabel: string;
   textLabel: string;
   previewLabel: string;
   children: ReactNode;
 }) => {
-  const parsedDefaultDate = defaultDate ? parseDateOnly(defaultDate) : undefined;
+  const parsedDefaultDate = defaultDate
+    ? parseDateOnly(defaultDate)
+    : undefined;
   const defaultValue: DateRange | undefined = startTime
     ? {
         from: parseDateTimeLocal(startTime),
@@ -95,6 +101,14 @@ const TripDetailForm = ({
   return (
     <Form action={onSubmit}>
       <FieldGroup>
+        <Field>
+          <FieldLabel htmlFor="detail-title">{detailTitleLabel}</FieldLabel>
+          <Input
+            id="detail-title"
+            name="title"
+            defaultValue={initialTitle ?? ""}
+          />
+        </Field>
         <Field>
           <FieldLabel>{`${startTimeLabel} - ${endTimeLabel}`}</FieldLabel>
           <DatePicker

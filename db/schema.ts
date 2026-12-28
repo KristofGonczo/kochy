@@ -62,6 +62,7 @@ export const tripDetail = pgTable.withRLS(
     startTime: timestamp("start_time", { mode: "string" }),
     endTime: timestamp("end_time", { mode: "string" }),
     type: tripDetailType("type").notNull(),
+    title: text("title").notNull(),
     data: jsonb("data").notNull(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at")

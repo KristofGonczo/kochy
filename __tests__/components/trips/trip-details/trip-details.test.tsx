@@ -39,6 +39,7 @@ const createTripDetail = (
   startTime: "2026-07-12 10:00:00",
   endTime: "2026-07-12 12:00:00",
   type: "NOTE",
+  title: `Detail ${id}`,
   data,
   createdAt: new Date("2026-01-01T00:00:00Z"),
   updatedAt: new Date("2026-01-01T00:00:00Z"),
@@ -71,7 +72,7 @@ describe("TripDetails", () => {
     expect(container.querySelector('[data-slot="card"]')).not.toBeInTheDocument();
   });
 
-  it("renders one card per detail with its type and generic JSON data", () => {
+  it("renders one card per detail with its title and note text", () => {
     const { container } = renderWithProviders(
       <TripDetails
         tripDetails={[
@@ -84,10 +85,10 @@ describe("TripDetails", () => {
     );
 
     expect(container.querySelectorAll('[data-slot="card"]')).toHaveLength(2);
-    expect(screen.getAllByText("NOTE")).toHaveLength(2);
-    expect(screen.getByText(/"tags": \[/)).toBeInTheDocument();
-    expect(screen.getByText(/"museum"/)).toBeInTheDocument();
-    expect(screen.getByText(/"Second note"/)).toBeInTheDocument();
+    expect(screen.getByText("Detail 1")).toBeInTheDocument();
+    expect(screen.getByText("Detail 2")).toBeInTheDocument();
+    expect(screen.getByText("First note")).toBeInTheDocument();
+    expect(screen.getByText("Second note")).toBeInTheDocument();
     expect(container.querySelector('[data-slot="empty"]')).not.toBeInTheDocument();
   });
 });

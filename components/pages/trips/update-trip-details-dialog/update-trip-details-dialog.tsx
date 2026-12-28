@@ -16,7 +16,6 @@ import { useTRPC } from "@/trpc/client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
 
 const UpdateTripDetailsDialog = ({
   detail,
@@ -31,7 +30,6 @@ const UpdateTripDetailsDialog = ({
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const router = useRouter();
-  const [submissionError, setSubmissionError] = useState<string | null>(null);
 
   const updateTripDetail = useMutation(
     trpc.tripDetails.update.mutationOptions({
@@ -49,36 +47,30 @@ const UpdateTripDetailsDialog = ({
     onOpenChange(isOpen);
     if (!isOpen) {
       updateTripDetail.reset();
-      setSubmissionError(null);
     }
   };
 
   const handleSubmit = (formData: FormData) => {
-    setSubmissionError(null);
-
-    const text = formData.get("text");
-    if (typeof text !== "string") {
-      setSubmissionError(t("invalidText"));
-      return;
-    }
-
+    const title = formData.get("title") as string | null;
+    const text = formData.get("text") as string | null;
     const startTime = formData.get("timeFrom");
     const endTime = formData.get("timeTo");
 
     updateTripDetail.mutate({
       id: detail.id,
       tripId: detail.tripId,
+      title: title ?? "",
       startTime:
         typeof startTime === "string" && startTime !== "" ? startTime : null,
       endTime: typeof endTime === "string" && endTime !== "" ? endTime : null,
       type: detail.type,
-      data: { text },
+      data: { text: text ?? "" },
     });
   };
 
-  const errorMessage =
-    submissionError ??
-    (updateTripDetail.isError ? updateTripDetail.error.message : null);
+  const errorMessage = updateTripDetail.isError
+    ? updateTripDetail.error.message
+    : null;
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
@@ -93,6 +85,7 @@ const UpdateTripDetailsDialog = ({
           startTime={detail.startTime}
           endTime={detail.endTime}
           defaultDate={null}
+          initialTitle={detail.title}
           initialText={
             typeof detail.data === "object" &&
             detail.data !== null &&
@@ -104,6 +97,7 @@ const UpdateTripDetailsDialog = ({
           onSubmit={handleSubmit}
           startTimeLabel={t("startTime")}
           endTimeLabel={t("endTime")}
+          detailTitleLabel={t("detailTitle")}
           textLabel={t("text")}
           previewLabel={t("preview")}
         >

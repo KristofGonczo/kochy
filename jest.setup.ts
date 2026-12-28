@@ -19,9 +19,18 @@ jest.mock("next-intl/server", () => ({
       new Intl.DateTimeFormat("en-US", options).format(date),
   })),
   getTranslations: jest.fn(async (namespace: keyof typeof messages) => {
-    const namespaceMessages = messages[namespace] as Record<string, string>;
+    const namespaceMessages = messages[namespace];
 
-    return (key: string) => namespaceMessages[key];
+    return (key: string) =>
+      key.split(".").reduce<unknown>(
+        (current, segment) =>
+          typeof current === "object" &&
+          current !== null &&
+          segment in current
+            ? Reflect.get(current, segment)
+            : undefined,
+        namespaceMessages,
+      );
   }),
 }));
 

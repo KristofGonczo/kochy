@@ -109,15 +109,27 @@ describe("NewTripDetailsDialog", () => {
     await user.click(
       screen.getByRole("button", { name: messages.NewTripDetailsDialog.continue }),
     );
-    fireEvent.change(screen.getByRole("textbox"), {
-      target: { value: "A **note**" },
-    });
+    fireEvent.change(
+      screen.getByRole("textbox", {
+        name: messages.NewTripDetailsDialog.detailTitle,
+      }),
+      { target: { value: "Lisbon dinner" } },
+    );
+    fireEvent.change(
+      screen.getByRole("textbox", {
+        name: messages.NewTripDetailsDialog.text,
+      }),
+      {
+        target: { value: "A **note**" },
+      },
+    );
     await user.click(
       screen.getByRole("button", { name: messages.NewTripDetailsDialog.save }),
     );
 
     expect(mutationState.mutate).toHaveBeenCalledWith({
       tripId: 7,
+      title: "Lisbon dinner",
       startTime: "2026-07-10T00:00",
       endTime: "2026-07-10T00:00",
       type: "NOTE",
@@ -136,9 +148,12 @@ describe("NewTripDetailsDialog", () => {
     await user.click(
       screen.getByRole("button", { name: messages.NewTripDetailsDialog.continue }),
     );
-    fireEvent.change(screen.getByRole("textbox"), {
-      target: { value: "**formatted note**" },
-    });
+    fireEvent.change(
+      screen.getByRole("textbox", {
+        name: messages.NewTripDetailsDialog.text,
+      }),
+      { target: { value: "**formatted note**" } },
+    );
 
     expect(screen.getByLabelText(messages.NewTripDetailsDialog.preview))
       .toHaveTextContent("**formatted note**");

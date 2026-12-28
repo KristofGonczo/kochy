@@ -82,7 +82,7 @@ const TripDetailCard = ({ detail }: { detail: TripDetail }) => {
     <>
       <Card className="rounded-2xl" size="sm">
         <CardHeader>
-          <CardTitle>{detail.type}</CardTitle>
+          <CardTitle>{detail.title}</CardTitle>
           <CardAction>
             <DropdownMenu>
               <DropdownMenuTrigger

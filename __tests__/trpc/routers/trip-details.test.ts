@@ -2,9 +2,11 @@ import { getTranslations } from "next-intl/server";
 import { eq } from "drizzle-orm";
 import { InferSelectModel } from "drizzle-orm/table";
 import { DatabaseError } from "pg";
+import type { DefaultErrorShape } from "@trpc/server/unstable-core-do-not-import";
 import { tripDetail } from "@/db/schema";
 import { createCallerFactory } from "@/trpc/init";
 import { appRouter } from "@/trpc/routers/_app";
+import { getErrorMessage } from "@/trpc/util";
 
 const mockDetailsWhere = jest.fn();
 const mockFrom = jest.fn(() => ({ where: mockDetailsWhere }));
@@ -48,6 +50,7 @@ const details: TripDetail[] = [
     startTime: "2026-07-12 10:00:00",
     endTime: null,
     type: "NOTE",
+    title: "First note",
     data: { text: "First note" },
     createdAt: new Date("2026-01-01T00:00:00Z"),
     updatedAt: new Date("2026-01-01T00:00:00Z"),
@@ -58,6 +61,7 @@ const details: TripDetail[] = [
     startTime: null,
     endTime: "2026-07-12 12:00:00",
     type: "NOTE",
+    title: "Second note",
     data: { text: "Second note" },
     createdAt: new Date("2026-01-02T00:00:00Z"),
     updatedAt: new Date("2026-01-02T00:00:00Z"),
@@ -68,6 +72,7 @@ const details: TripDetail[] = [
     startTime: null,
     endTime: null,
     type: "NOTE",
+    title: "Trip-wide note",
     data: { text: "Trip-wide note" },
     createdAt: new Date("2026-01-03T00:00:00Z"),
     updatedAt: new Date("2026-01-03T00:00:00Z"),
@@ -114,6 +119,7 @@ describe("tripDetails.create", () => {
     startTime: "2026-07-10 09:00:00",
     endTime: "2026-07-10 10:00:00",
     type: "NOTE",
+    title: "Dinner",
     data: { text: "Created note" },
     createdAt: new Date("2026-01-04T00:00:00Z"),
     updatedAt: new Date("2026-01-04T00:00:00Z"),
@@ -128,6 +134,7 @@ describe("tripDetails.create", () => {
     const caller = await createCaller();
     const input = {
       tripId: 7,
+      title: "  Dinner  ",
       startTime: "2026-07-10T09:00",
       endTime: "2026-07-10T10:00",
       type: "NOTE" as const,
@@ -139,13 +146,14 @@ describe("tripDetails.create", () => {
     );
     expect(mockSelect).not.toHaveBeenCalled();
     expect(mockInsert).toHaveBeenCalledWith(tripDetail);
-    expect(mockValues).toHaveBeenCalledWith(input);
+    expect(mockValues).toHaveBeenCalledWith({ ...input, title: "Dinner" });
   });
 
   it("allows trip-wide details with null or omitted times", async () => {
     const caller = await createCaller();
     const baseInput = {
       tripId: 7,
+      title: "Trip-wide note",
       type: "NOTE" as const,
       data: { text: "Trip-wide note" },
     };
@@ -166,6 +174,7 @@ describe("tripDetails.create", () => {
     const caller = await createCaller();
     const input = {
       tripId: 7,
+      title: "Created note",
       type: "NOTE" as const,
       data: { text: "Created note", extra: "not persisted" },
     };
@@ -187,7 +196,12 @@ describe("tripDetails.create", () => {
     const caller = await createCaller();
 
     await expect(
-      caller.tripDetails.create({ tripId: 7, type: "NOTE", data }),
+      caller.tripDetails.create({
+        tripId: 7,
+        title: "Note",
+        type: "NOTE",
+        data,
+      }),
     ).rejects.toMatchObject({ code: "BAD_REQUEST" });
     expect(mockInsert).not.toHaveBeenCalled();
   });
@@ -198,12 +212,97 @@ describe("tripDetails.create", () => {
     await expect(
       caller.tripDetails.create({
         tripId: 7,
+        title: "Invalid time range",
         startTime: "2026-07-10T10:00",
         endTime: "2026-07-10T09:00",
         type: "NOTE",
         data: { text: "Invalid time range" },
       }),
     ).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    expect(mockInsert).not.toHaveBeenCalled();
+  });
+
+  it.each(["", "   "])("rejects an empty title %j", async (title) => {
+    const caller = await createCaller();
+
+    await expect(
+      caller.tripDetails.create({
+        tripId: 7,
+        title,
+        type: "NOTE",
+        data: { text: "Created note" },
+      }),
+    ).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    expect(mockInsert).not.toHaveBeenCalled();
+  });
+
+  it("translates title validation errors returned by the backend", async () => {
+    const caller = await createCaller();
+    const error = await caller.tripDetails
+      .create({
+        tripId: 7,
+        title: " ",
+        type: "NOTE",
+        data: { text: "Valid note text" },
+      })
+      .catch((caught: unknown) => caught);
+
+    if (!(error instanceof Error)) {
+      throw new Error("Expected a title validation error");
+    }
+
+    const errorShape = {
+      message: error.message,
+      code: -32600,
+      data: {
+        code: "BAD_REQUEST",
+        httpStatus: 400,
+        path: "tripDetails.create",
+      },
+    } satisfies DefaultErrorShape;
+
+    const t = await getTranslations("Backend");
+    expect(JSON.parse(error.message)[0].message).toBe(
+      "TripDetails.titleRequired",
+    );
+    expect(getErrorMessage(errorShape, t)).toBe(
+      "Enter a title for this itinerary item.",
+    );
+    expect(mockInsert).not.toHaveBeenCalled();
+  });
+
+  it("translates blank note text validation errors returned by the backend", async () => {
+    const caller = await createCaller();
+    const error = await caller.tripDetails
+      .create({
+        tripId: 7,
+        title: "Dinner",
+        type: "NOTE",
+        data: { text: "   " },
+      })
+      .catch((caught: unknown) => caught);
+
+    if (!(error instanceof Error)) {
+      throw new Error("Expected a note text validation error");
+    }
+
+    expect(JSON.parse(error.message)[0].message).toBe(
+      "TripDetails.textRequired",
+    );
+
+    const errorShape = {
+      message: error.message,
+      code: -32600,
+      data: {
+        code: "BAD_REQUEST",
+        httpStatus: 400,
+        path: "tripDetails.create",
+      },
+    } satisfies DefaultErrorShape;
+
+    expect(getErrorMessage(errorShape, await getTranslations("Backend"))).toBe(
+      "Enter text for this note.",
+    );
     expect(mockInsert).not.toHaveBeenCalled();
   });
 
@@ -215,6 +314,7 @@ describe("tripDetails.create", () => {
     await expect(
       caller.tripDetails.create({
         tripId: 7,
+        title: "Out of range",
         startTime: "2026-07-16T09:00",
         type: "NOTE",
         data: { text: "Out of range" },
@@ -235,6 +335,7 @@ describe("tripDetails.create", () => {
     await expect(
       caller.tripDetails.create({
         tripId: 999,
+        title: "Unknown trip",
         type: "NOTE",
         data: { text: "Unknown trip" },
       }),
@@ -254,6 +355,7 @@ describe("tripDetails.create", () => {
     await expect(
       caller.tripDetails.create({
         tripId: 7,
+        title: "Database failure",
         type: "NOTE",
         data: { text: "Database failure" },
       }),
@@ -271,6 +373,7 @@ describe("tripDetails.update", () => {
     startTime: "2026-07-10 09:00:00",
     endTime: "2026-07-10 10:00:00",
     type: "NOTE",
+    title: "Dinner",
     data: { text: "Updated note" },
     createdAt: new Date("2026-01-04T00:00:00Z"),
     updatedAt: new Date("2026-01-05T00:00:00Z"),
@@ -286,6 +389,7 @@ describe("tripDetails.update", () => {
     const input = {
       id: 4,
       tripId: 7,
+      title: "Dinner",
       startTime: "2026-07-10T09:00",
       endTime: "2026-07-10T10:00",
       type: "NOTE" as const,
@@ -298,6 +402,7 @@ describe("tripDetails.update", () => {
     expect(mockUpdate).toHaveBeenCalledWith(tripDetail);
     expect(mockUpdateSet).toHaveBeenCalledWith({
       tripId: input.tripId,
+      title: input.title,
       startTime: input.startTime,
       endTime: input.endTime,
       type: input.type,
@@ -313,6 +418,7 @@ describe("tripDetails.update", () => {
       caller.tripDetails.update({
         id: 4,
         tripId: 7,
+        title: "Updated note",
         type: "NOTE",
         data: '{"text":"Updated note"}',
       }),
@@ -328,6 +434,7 @@ describe("tripDetails.update", () => {
       caller.tripDetails.update({
         id: 999,
         tripId: 7,
+        title: "Unknown detail",
         type: "NOTE",
         data: { text: "Unknown detail" },
       }),
@@ -343,6 +450,7 @@ describe("tripDetails.update", () => {
       caller.tripDetails.update({
         id: 4,
         tripId: 7,
+        title: "Out of range",
         startTime: "2026-07-16T09:00",
         type: "NOTE",
         data: { text: "Out of range" },
@@ -363,6 +471,7 @@ describe("tripDetails.update", () => {
       caller.tripDetails.update({
         id: 4,
         tripId: 999,
+        title: "Unknown trip",
         type: "NOTE",
         data: { text: "Unknown trip" },
       }),

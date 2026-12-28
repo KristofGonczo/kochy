@@ -78,6 +78,7 @@ const createTripDetail = (
   startTime,
   endTime,
   type: "NOTE",
+  title: `Detail ${id}`,
   data: { text },
   createdAt: new Date("2026-01-01"),
   updatedAt: new Date("2026-01-01"),
@@ -124,7 +125,8 @@ describe("Trip details page", () => {
       screen.getByRole("heading", { name: "Lisbon", level: 1 }),
     ).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "General details" })).toBeInTheDocument();
-    expect(screen.getByText(/"Trip-wide detail"/)).toBeInTheDocument();
+    expect(screen.getByText("Trip-wide detail")).toBeInTheDocument();
+    expect(screen.getByText("Detail 2")).toBeInTheDocument();
     expect(
       container.querySelector(
         'button[data-trigger-label="icon"][data-date="general"]',
@@ -137,7 +139,7 @@ describe("Trip details page", () => {
     ).toBeInTheDocument();
 
     const tuesdayContent = screen
-      .getByText(/"Tuesday detail"/)
+      .getByText("Tuesday detail")
       .closest('[data-slot="collapsible"]');
     expect(tuesdayContent).toHaveTextContent("Tuesday, May 12");
     expect(tuesdayContent).not.toHaveTextContent("Trip-wide detail");
