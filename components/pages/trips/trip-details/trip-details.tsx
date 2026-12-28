@@ -13,13 +13,13 @@ export default function TripDetails({
   emptyMessage,
   addItemLabel,
   tripId,
-  date,
+  defaultDate,
 }: {
   tripDetails: TripDetail[];
   emptyMessage: string;
   addItemLabel: string;
   tripId?: number;
-  date?: string | null;
+  defaultDate?: string | null;
 }) {
   return (
     <>
@@ -31,7 +31,7 @@ export default function TripDetails({
           <EmptyContent>
             <NewTripDetailsDialog
               tripId={tripId ?? 0}
-              date={date ?? null}
+              defaultDate={defaultDate ?? null}
               triggerLabel={addItemLabel}
             />
           </EmptyContent>

@@ -59,7 +59,8 @@ export const tripDetail = pgTable.withRLS(
     tripId: integer("trip_id")
       .notNull()
       .references(() => trip.id, { onDelete: "cascade" }),
-    date: date("date", { mode: "string" }),
+    startTime: timestamp("start_time", { mode: "string" }),
+    endTime: timestamp("end_time", { mode: "string" }),
     type: tripDetailType("type").notNull(),
     data: jsonb("data").notNull(),
     createdAt: timestamp("created_at").defaultNow().notNull(),

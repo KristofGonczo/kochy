@@ -17,17 +17,40 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { tripDetail } from "@/db/schema";
+import { parseDateTimeLocal, toUtcWallClockDate } from "@/lib/date";
 import { InferSelectModel } from "drizzle-orm/table";
 import { Ellipsis, Pencil, Trash2 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
 
 export type TripDetail = InferSelectModel<typeof tripDetail>;
 
 const TripDetailCard = ({ detail }: { detail: TripDetail }) => {
   const t = useTranslations("TripDetailCardActions");
+  const formatter = useFormatter();
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const startTime = detail.startTime
+    ? formatter.dateTime(
+        toUtcWallClockDate(parseDateTimeLocal(detail.startTime)),
+        {
+          hour: "numeric",
+          minute: "2-digit",
+          timeZone: "UTC",
+        },
+      )
+    : null;
+  const endTime =
+    detail.endTime && detail.endTime !== detail.startTime
+      ? formatter.dateTime(
+          toUtcWallClockDate(parseDateTimeLocal(detail.endTime)),
+          {
+            hour: "numeric",
+            minute: "2-digit",
+            timeZone: "UTC",
+          },
+        )
+      : null;
 
   return (
     <>
@@ -76,6 +99,13 @@ const TripDetailCard = ({ detail }: { detail: TripDetail }) => {
           </CardAction>
         </CardHeader>
         <CardContent>
+          {(startTime || endTime) && (
+            <p className="mb-2 text-sm text-muted-foreground">
+              {startTime && endTime
+                ? `${startTime} - ${endTime}`
+                : startTime || endTime}
+            </p>
+          )}
           <pre className="overflow-x-auto whitespace-pre-wrap wrap-break-word font-mono text-xs">
             {JSON.stringify(detail.data, null, 2)}
           </pre>

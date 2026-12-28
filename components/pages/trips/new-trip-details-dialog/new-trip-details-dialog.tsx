@@ -21,11 +21,11 @@ import { useState } from "react";
 
 const NewTripDetailsDialog = ({
   tripId,
-  date,
+  defaultDate,
   triggerLabel,
 }: {
   tripId: number;
-  date: string | null;
+  defaultDate: string | null;
   triggerLabel?: string;
 }) => {
   const t = useTranslations("NewTripDetailsDialog");
@@ -49,9 +49,14 @@ const NewTripDetailsDialog = ({
 
   const handleSubmit = (formData: FormData) => {
     setSubmissionError(null);
+    const startTime = formData.get("timeFrom");
+    const endTime = formData.get("timeTo");
+
     createTripDetail.mutate({
       tripId,
-      date: formData.get("date") as string,
+      startTime:
+        typeof startTime === "string" && startTime !== "" ? startTime : null,
+      endTime: typeof endTime === "string" && endTime !== "" ? endTime : null,
       type: "NOTE",
       data: JSON.parse(formData.get("data") as string),
     });
@@ -89,9 +94,10 @@ const NewTripDetailsDialog = ({
           <DialogDescription>{t("description")}</DialogDescription>
         </DialogHeader>
         <TripDetailForm
-          date={date}
+          defaultDate={defaultDate}
           onSubmit={handleSubmit}
-          dateLabel={t("date")}
+          startTimeLabel={t("startTime")}
+          endTimeLabel={t("endTime")}
           typeLabel={t("type")}
           noteLabel={t("note")}
           dataLabel={t("data")}

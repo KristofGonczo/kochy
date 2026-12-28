@@ -28,21 +28,37 @@ jest.mock("@/components/date-picker/date-picker", () => ({
   default: ({
     name,
     defaultValue,
+    defaultEndValue,
   }: {
     name?: string;
-    defaultValue?: Date;
-  }) => (
-    <input
-      type="hidden"
-      name={name}
-      value={
-        defaultValue
-          ? `${defaultValue.getFullYear()}-${String(defaultValue.getMonth() + 1).padStart(2, "0")}-${String(defaultValue.getDate()).padStart(2, "0")}`
-          : ""
-      }
-      readOnly
-    />
-  ),
+    defaultValue?: { from?: Date; to?: Date };
+    defaultEndValue?: Date;
+  }) => {
+    const formatValue = (date: Date) =>
+      `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}T${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
+    const endValue = defaultEndValue ?? defaultValue?.to;
+
+    return (
+      <>
+        {defaultValue?.from && (
+          <input
+            type="hidden"
+            name={`${name}From`}
+            value={formatValue(defaultValue.from)}
+            readOnly
+          />
+        )}
+        {endValue && (
+          <input
+            type="hidden"
+            name={`${name}To`}
+            value={formatValue(endValue)}
+            readOnly
+          />
+        )}
+      </>
+    );
+  },
 }));
 
 jest.mock("@/trpc/client", () => ({
@@ -68,7 +84,8 @@ jest.mock("@tanstack/react-query", () => ({
 const detail: InferSelectModel<typeof tripDetail> = {
   id: 42,
   tripId: 7,
-  date: "2026-07-12",
+  startTime: "2026-07-12 18:00:00",
+  endTime: "2026-07-12 20:00:00",
   type: "NOTE",
   data: { text: "Dinner reservation" },
   createdAt: new Date("2026-01-01T00:00:00Z"),
@@ -102,8 +119,11 @@ describe("UpdateTripDetailsDialog", () => {
     expect(screen.getByRole("textbox")).toHaveValue(
       JSON.stringify(detail.data, null, 2),
     );
-    expect(document.querySelector('input[name="date"]')).toHaveValue(
-      detail.date,
+    expect(document.querySelector('input[name="timeFrom"]')).toHaveValue(
+      "2026-07-12T18:00",
+    );
+    expect(document.querySelector('input[name="timeTo"]')).toHaveValue(
+      "2026-07-12T20:00",
     );
     fireEvent.change(screen.getByRole("textbox"), {
       target: { value: '{"text":"Updated reservation"}' },
@@ -117,7 +137,8 @@ describe("UpdateTripDetailsDialog", () => {
     expect(mutationState.mutate).toHaveBeenCalledWith({
       id: 42,
       tripId: 7,
-      date: "2026-07-12",
+      startTime: "2026-07-12T18:00",
+      endTime: "2026-07-12T20:00",
       type: "NOTE",
       data: { text: "Updated reservation" },
     });
@@ -157,11 +178,11 @@ describe("UpdateTripDetailsDialog", () => {
     );
   });
 
-  it("submits a null date for an undated trip detail", async () => {
+  it("submits null times for an unscheduled trip detail", async () => {
     const user = userEvent.setup();
     renderWithProviders(
       <UpdateTripDetailsDialog
-        detail={{ ...detail, date: null }}
+        detail={{ ...detail, startTime: null, endTime: null }}
         open
         onOpenChange={jest.fn()}
       />,
@@ -177,7 +198,39 @@ describe("UpdateTripDetailsDialog", () => {
     expect(mutationState.mutate).toHaveBeenCalledWith({
       id: 42,
       tripId: 7,
-      date: null,
+      startTime: null,
+      endTime: null,
+      type: "NOTE",
+      data: detail.data,
+    });
+  });
+
+  it("preserves a trip detail that only has an end time", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(
+      <UpdateTripDetailsDialog
+        detail={{ ...detail, startTime: null }}
+        open
+        onOpenChange={jest.fn()}
+      />,
+      mockRouter,
+    );
+
+    expect(document.querySelector('input[name="timeFrom"]')).toBeNull();
+    expect(document.querySelector('input[name="timeTo"]')).toHaveValue(
+      "2026-07-12T20:00",
+    );
+    await user.click(
+      screen.getByRole("button", {
+        name: messages.UpdateTripDetailsDialog.save,
+      }),
+    );
+
+    expect(mutationState.mutate).toHaveBeenCalledWith({
+      id: 42,
+      tripId: 7,
+      startTime: null,
+      endTime: "2026-07-12T20:00",
       type: "NOTE",
       data: detail.data,
     });

@@ -10,63 +10,88 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { parseDateOnly } from "@/lib/date";
+import { parseDateOnly, parseDateTimeLocal } from "@/lib/date";
 import Form from "next/form";
 import type { ReactNode } from "react";
+import type { DateRange } from "react-day-picker";
 
 const TripDetailForm = ({
-  date,
+  startTime,
+  endTime,
+  defaultDate,
   initialData,
   onSubmit,
-  dateLabel,
+  startTimeLabel,
+  endTimeLabel,
   typeLabel,
   noteLabel,
   dataLabel,
   children,
 }: {
-  date: string | null;
+  startTime?: string | null;
+  endTime?: string | null;
+  defaultDate: string | null;
   initialData?: unknown;
   onSubmit: (formData: FormData) => void;
-  dateLabel: string;
+  startTimeLabel: string;
+  endTimeLabel: string;
   typeLabel: string;
   noteLabel: string;
   dataLabel: string;
   children: ReactNode;
-}) => (
-  <Form action={onSubmit}>
-    <FieldGroup>
-      <Field>
-        <FieldLabel htmlFor="date">{dateLabel}</FieldLabel>
-        <DatePicker
-          mode="single"
-          id="date"
-          name="date"
-          defaultValue={date ? parseDateOnly(date) : undefined}
-        />
-      </Field>
-      <Field>
-        <FieldLabel htmlFor="type">{typeLabel}</FieldLabel>
-        <Select name="type" defaultValue="NOTE">
-          <SelectTrigger id="type">
-            <SelectValue>{noteLabel}</SelectValue>
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="NOTE">{noteLabel}</SelectItem>
-          </SelectContent>
-        </Select>
-      </Field>
-      <Field>
-        <FieldLabel htmlFor="data">{dataLabel}</FieldLabel>
-        <Textarea
-          id="data"
-          name="data"
-          required
-          defaultValue={JSON.stringify(initialData ?? {}, null, 2)}
-        />
-      </Field>
-      {children}
-    </FieldGroup>
-  </Form>
-);
+}) => {
+  const defaultValue: DateRange | undefined = startTime
+    ? {
+        from: parseDateTimeLocal(startTime),
+        ...(endTime ? { to: parseDateTimeLocal(endTime) } : {}),
+      }
+    : !endTime && defaultDate
+      ? { from: parseDateOnly(defaultDate) }
+      : undefined;
+  const defaultEndValue =
+    !startTime && endTime ? parseDateTimeLocal(endTime) : undefined;
+
+  return (
+    <Form action={onSubmit}>
+      <FieldGroup>
+        <Field>
+          <FieldLabel>{`${startTimeLabel} - ${endTimeLabel}`}</FieldLabel>
+          <DatePicker
+            mode="range"
+            name="time"
+            startTimeInputId="start-time-input"
+            startTimeLabel={startTimeLabel}
+            endTimeInputId="end-time-input"
+            endTimeLabel={endTimeLabel}
+            withTime
+            defaultValue={defaultValue}
+            defaultEndValue={defaultEndValue}
+          />
+        </Field>
+        <Field>
+          <FieldLabel htmlFor="type">{typeLabel}</FieldLabel>
+          <Select name="type" defaultValue="NOTE">
+            <SelectTrigger id="type">
+              <SelectValue>{noteLabel}</SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="NOTE">{noteLabel}</SelectItem>
+            </SelectContent>
+          </Select>
+        </Field>
+        <Field>
+          <FieldLabel htmlFor="data">{dataLabel}</FieldLabel>
+          <Textarea
+            id="data"
+            name="data"
+            required
+            defaultValue={JSON.stringify(initialData ?? {}, null, 2)}
+          />
+        </Field>
+        {children}
+      </FieldGroup>
+    </Form>
+  );
+};
 
 export default TripDetailForm;

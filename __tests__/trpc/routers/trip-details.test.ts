@@ -45,7 +45,8 @@ const details: TripDetail[] = [
   {
     id: 1,
     tripId: 7,
-    date: "2026-07-12",
+    startTime: "2026-07-12 10:00:00",
+    endTime: null,
     type: "NOTE",
     data: { text: "First note" },
     createdAt: new Date("2026-01-01T00:00:00Z"),
@@ -54,7 +55,8 @@ const details: TripDetail[] = [
   {
     id: 2,
     tripId: 7,
-    date: "2026-07-12",
+    startTime: null,
+    endTime: "2026-07-12 12:00:00",
     type: "NOTE",
     data: { text: "Second note" },
     createdAt: new Date("2026-01-02T00:00:00Z"),
@@ -63,7 +65,8 @@ const details: TripDetail[] = [
   {
     id: 3,
     tripId: 7,
-    date: null,
+    startTime: null,
+    endTime: null,
     type: "NOTE",
     data: { text: "Trip-wide note" },
     createdAt: new Date("2026-01-03T00:00:00Z"),
@@ -91,7 +94,7 @@ describe("tripDetails.list", () => {
     mockDetailsWhere.mockResolvedValue(details);
   });
 
-  it("filters by trip and groups records by date with undated records separately", async () => {
+  it("groups records by start or end date and keeps unscheduled records separate", async () => {
     const caller = await createCaller();
 
     const result = await caller.tripDetails.list({ tripId: 7 });
@@ -108,7 +111,8 @@ describe("tripDetails.create", () => {
   const createdDetail: TripDetail = {
     id: 4,
     tripId: 7,
-    date: "2026-07-10",
+    startTime: "2026-07-10 09:00:00",
+    endTime: "2026-07-10 10:00:00",
     type: "NOTE",
     data: { text: "Created note" },
     createdAt: new Date("2026-01-04T00:00:00Z"),
@@ -120,11 +124,12 @@ describe("tripDetails.create", () => {
     mockReturning.mockResolvedValue([createdDetail]);
   });
 
-  it("creates and returns a detail dated on the trip start date", async () => {
+  it("creates and returns a detail with start and end times", async () => {
     const caller = await createCaller();
     const input = {
       tripId: 7,
-      date: "2026-07-10",
+      startTime: "2026-07-10T09:00",
+      endTime: "2026-07-10T10:00",
       type: "NOTE" as const,
       data: { text: "Created note" },
     };
@@ -137,7 +142,7 @@ describe("tripDetails.create", () => {
     expect(mockValues).toHaveBeenCalledWith(input);
   });
 
-  it("allows trip-wide details with null or omitted dates", async () => {
+  it("allows trip-wide details with null or omitted times", async () => {
     const caller = await createCaller();
     const baseInput = {
       tripId: 7,
@@ -146,7 +151,11 @@ describe("tripDetails.create", () => {
     };
 
     await expect(
-      caller.tripDetails.create({ ...baseInput, date: null }),
+      caller.tripDetails.create({
+        ...baseInput,
+        startTime: null,
+        endTime: null,
+      }),
     ).resolves.toEqual(createdDetail);
     await expect(caller.tripDetails.create(baseInput)).resolves.toEqual(
       createdDetail,
@@ -183,6 +192,21 @@ describe("tripDetails.create", () => {
     expect(mockInsert).not.toHaveBeenCalled();
   });
 
+  it("rejects an end time before the start time", async () => {
+    const caller = await createCaller();
+
+    await expect(
+      caller.tripDetails.create({
+        tripId: 7,
+        startTime: "2026-07-10T10:00",
+        endTime: "2026-07-10T09:00",
+        type: "NOTE",
+        data: { text: "Invalid time range" },
+      }),
+    ).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    expect(mockInsert).not.toHaveBeenCalled();
+  });
+
   it("maps an out-of-range database error to BAD_REQUEST and preserves its cause", async () => {
     const databaseError = createDatabaseError("Date outside trip", "23514");
     mockReturning.mockRejectedValue(databaseError);
@@ -191,7 +215,7 @@ describe("tripDetails.create", () => {
     await expect(
       caller.tripDetails.create({
         tripId: 7,
-        date: "2026-07-16",
+        startTime: "2026-07-16T09:00",
         type: "NOTE",
         data: { text: "Out of range" },
       }),
@@ -244,7 +268,8 @@ describe("tripDetails.update", () => {
   const updatedDetail: TripDetail = {
     id: 4,
     tripId: 7,
-    date: "2026-07-10",
+    startTime: "2026-07-10 09:00:00",
+    endTime: "2026-07-10 10:00:00",
     type: "NOTE",
     data: { text: "Updated note" },
     createdAt: new Date("2026-01-04T00:00:00Z"),
@@ -261,7 +286,8 @@ describe("tripDetails.update", () => {
     const input = {
       id: 4,
       tripId: 7,
-      date: "2026-07-10",
+      startTime: "2026-07-10T09:00",
+      endTime: "2026-07-10T10:00",
       type: "NOTE" as const,
       data: { text: "Updated note", extra: "not persisted" },
     };
@@ -272,7 +298,8 @@ describe("tripDetails.update", () => {
     expect(mockUpdate).toHaveBeenCalledWith(tripDetail);
     expect(mockUpdateSet).toHaveBeenCalledWith({
       tripId: input.tripId,
-      date: input.date,
+      startTime: input.startTime,
+      endTime: input.endTime,
       type: input.type,
       data: { text: "Updated note" },
     });
@@ -316,7 +343,7 @@ describe("tripDetails.update", () => {
       caller.tripDetails.update({
         id: 4,
         tripId: 7,
-        date: "2026-07-16",
+        startTime: "2026-07-16T09:00",
         type: "NOTE",
         data: { text: "Out of range" },
       }),

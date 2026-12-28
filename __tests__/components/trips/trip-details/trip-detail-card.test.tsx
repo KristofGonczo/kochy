@@ -52,7 +52,8 @@ jest.mock(
 const detail: InferSelectModel<typeof tripDetail> = {
   id: 42,
   tripId: 7,
-  date: "2026-07-12",
+  startTime: "2026-07-12 18:00:00",
+  endTime: "2026-07-12 20:00:00",
   type: "NOTE",
   data: { text: "Dinner reservation" },
   createdAt: new Date("2026-01-01T00:00:00Z"),
@@ -60,6 +61,16 @@ const detail: InferSelectModel<typeof tripDetail> = {
 };
 
 describe("TripDetailCard", () => {
+  it("does not repeat the end time when it matches the start time", () => {
+    const { container } = renderWithProviders(
+      <TripDetailCard detail={{ ...detail, endTime: detail.startTime }} />,
+    );
+
+    expect(
+      container.querySelector('[data-slot="card-content"] p'),
+    ).not.toHaveTextContent(" - ");
+  });
+
   it("opens the delete confirmation for the selected detail", async () => {
     const user = userEvent.setup();
     renderWithProviders(<TripDetailCard detail={detail} />);

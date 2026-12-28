@@ -31,7 +31,7 @@ function getFormData() {
 
 describe("DatePicker", () => {
   it("renders the translated default placeholder when no date is selected", () => {
-    renderDatePicker(<DatePicker />);
+    renderDatePicker(<DatePicker mode="single" />);
 
     expect(screen.getByRole("textbox", { name: "Pick a date" })).toHaveAttribute(
       "placeholder",
@@ -98,6 +98,7 @@ describe("DatePicker", () => {
     renderDatePicker(
       <form aria-label="Trip">
         <DatePicker
+          mode="single"
           name="date"
           defaultValue={new Date(2024, 0, 15, 12)}
           defaultMonth={new Date(2024, 0, 1)}
@@ -119,6 +120,101 @@ describe("DatePicker", () => {
       screen.getByRole("textbox", { name: "Pick a date" }).getAttribute("value"),
     ).toMatch(/\d+\/\d+\/2024/);
     expect(getFormData().get("date")).toBe("2024-01-20");
+  });
+
+  it("stores a selected local date and time in the form", async () => {
+    const user = userEvent.setup();
+    renderDatePicker(
+      <form aria-label="Trip">
+        <DatePicker
+          mode="single"
+          name="startTime"
+          withTime
+          timeInputId="start-time"
+          timeLabel="Start time"
+          defaultValue={new Date(2024, 0, 15, 9, 30)}
+          defaultMonth={new Date(2024, 0, 1)}
+        />
+      </form>,
+    );
+
+    expect(getFormData().get("startTime")).toBe("2024-01-15T09:30");
+    expect(
+      screen.getByRole("textbox", { name: "Pick a date" }).getAttribute("value"),
+    ).toContain("9:30 AM");
+    await user.click(screen.getByRole("button", { name: "Open calendar" }));
+    fireEvent.change(screen.getByLabelText("Start time"), {
+      target: { value: "11:45" },
+    });
+    fireEvent.click(
+      screen.getByRole("button", { name: /January 20th, 2024/ }),
+    );
+
+    expect(getFormData().get("startTime")).toBe("2024-01-20T11:45");
+  });
+
+  it("stores a local datetime range and includes both times in its label", async () => {
+    const user = userEvent.setup();
+    renderDatePicker(
+      <form aria-label="Trip">
+        <DatePicker
+          mode="range"
+          name="time"
+          withTime
+          startTimeInputId="start-time"
+          startTimeLabel="Start time"
+          endTimeInputId="end-time"
+          endTimeLabel="End time"
+          defaultMonth={new Date(2024, 0, 1)}
+        />
+      </form>,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Open calendar" }));
+    fireEvent.click(screen.getByRole("button", { name: /January 15th, 2024/ }));
+    fireEvent.click(screen.getByRole("button", { name: /January 20th, 2024/ }));
+    fireEvent.change(screen.getByLabelText("Start time"), {
+      target: { value: "09:30" },
+    });
+    fireEvent.change(screen.getByLabelText("End time"), {
+      target: { value: "12:45" },
+    });
+
+    expect(getFormData().get("timeFrom")).toBe("2024-01-15T09:30");
+    expect(getFormData().get("timeTo")).toBe("2024-01-20T12:45");
+    const label = screen
+      .getByRole("textbox", { name: "Pick a date range" })
+      .getAttribute("value");
+    expect(label).toContain("9:30 AM");
+    expect(label).toContain("12:45 PM");
+  });
+
+  it("supports a start-only range and clears both range endpoints", async () => {
+    const user = userEvent.setup();
+    renderDatePicker(
+      <form aria-label="Trip">
+        <DatePicker
+          mode="range"
+          name="time"
+          withTime
+          defaultValue={{ from: new Date(2024, 0, 15, 9, 30) }}
+          defaultMonth={new Date(2024, 0, 1)}
+        />
+      </form>,
+    );
+
+    expect(getFormData().get("timeFrom")).toBe("2024-01-15T09:30");
+    expect(getFormData().get("timeTo")).toBeNull();
+    expect(
+      screen
+        .getByRole("textbox", { name: "Pick a date range" })
+        .getAttribute("value"),
+    ).toContain("9:30 AM");
+
+    await user.click(screen.getByRole("button", { name: "Clear selection" }));
+
+    expect(getFormData().get("timeFrom")).toBeNull();
+    expect(getFormData().get("timeTo")).toBeNull();
   });
 
   it("renders the first selected date for multiple selection", () => {
@@ -165,6 +261,7 @@ describe("DatePicker", () => {
     renderDatePicker(
       <form aria-label="Trip">
         <DatePicker
+          mode="single"
           name="date"
           defaultMonth={new Date(2024, 0, 1)}
           onSelect={onSelect}

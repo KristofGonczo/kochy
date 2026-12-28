@@ -61,7 +61,7 @@ export default async function Page({
         <h1 className="font-heading mt-10 mb-4 text-4xl font-bold tracking-tight">
           {trip.name}
         </h1>
-        <NewTripDetailsDialog tripId={trip.id} date={null} />
+        <NewTripDetailsDialog tripId={trip.id} defaultDate={null} />
       </div>
       <div className="flex flex-col gap-2">
         <section>
@@ -73,7 +73,7 @@ export default async function Page({
             emptyMessage={t("tripWideEmpty")}
             addItemLabel={tTripDetails("addItineraryItem")}
             tripId={trip.id}
-            date={null}
+            defaultDate={null}
           />
         </section>
         {days.map((day) => {
@@ -88,7 +88,10 @@ export default async function Page({
                   </CollapsibleTrigger>
                 </h2>
                 <CardAction className="flex items-center gap-1 self-center">
-                  <NewTripDetailsDialog tripId={trip.id} date={day.key} />
+                  <NewTripDetailsDialog
+                    tripId={trip.id}
+                    defaultDate={day.key}
+                  />
                   <CollapsibleTrigger
                     render={
                       <Button
@@ -114,7 +117,7 @@ export default async function Page({
                   emptyMessage={t("dayEmpty")}
                   addItemLabel={tTripDetails("addItineraryItem")}
                   tripId={trip.id}
-                  date={day.key}
+                  defaultDate={day.key}
                 />
               </CollapsibleContent>
             </Collapsible>

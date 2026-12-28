@@ -51,16 +51,38 @@ const validateDetailData = <T extends { type: TripDetailType; data: unknown }>(
   return { ...input, data: result.data };
 };
 
+const validateDetailInput = <
+  T extends { type: TripDetailType; data: unknown; startTime?: string | null; endTime?: string | null },
+>(
+  input: T,
+  ctx: z.RefinementCtx,
+) => {
+  if (
+    input.startTime &&
+    input.endTime &&
+    input.endTime < input.startTime
+  ) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["endTime"],
+      message: "TripDetails.endBeforeStart",
+    });
+  }
+
+  return validateDetailData(input, ctx);
+};
+
 const detailInputShape = {
   tripId: z.number().int().positive(),
-  date: z.iso.date().nullable().optional(),
+  startTime: z.iso.datetime({ local: true }).nullable().optional(),
+  endTime: z.iso.datetime({ local: true }).nullable().optional(),
   type: z.enum(tripDetailType.enumValues),
   data: z.json(),
 };
 
 const detailInput = z
   .object(detailInputShape)
-  .transform(validateDetailData);
+  .transform(validateDetailInput);
 
 export const tripDetailsRouter = {
   list: protectedProcedure
@@ -73,10 +95,13 @@ export const tripDetailsRouter = {
       const undated: TripDetail[] = [];
 
       details.forEach((detail) => {
-        if (!detail.date) {
+        const scheduledTime = detail.startTime ?? detail.endTime;
+
+        if (!scheduledTime) {
           undated.push(detail);
         } else {
-          (byDate[detail.date] ??= []).push(detail);
+          const date = scheduledTime.slice(0, 10);
+          (byDate[date] ??= []).push(detail);
         }
       });
 
@@ -102,7 +127,7 @@ export const tripDetailsRouter = {
     .input(
       z
         .object({ ...detailInputShape, id: z.number().int().positive() })
-        .transform(validateDetailData),
+        .transform(validateDetailInput),
     )
     .mutation(async ({ ctx, input }) =>
       ctx.runAsUser(async (tx) => {

@@ -25,14 +25,14 @@ jest.mock(
     __esModule: true,
     default: ({
       triggerLabel,
-      date,
+      defaultDate,
     }: {
       triggerLabel?: string;
-      date: string | null;
+      defaultDate: string | null;
     }) => (
       <button
         data-trigger-label={triggerLabel ? "labeled" : "icon"}
-        data-date={date ?? "general"}
+        data-date={defaultDate ?? "general"}
         aria-label="Add itinerary item"
       >
         {triggerLabel ?? "+"}
@@ -69,12 +69,14 @@ const notFoundMock = jest.mocked(notFound);
 
 const createTripDetail = (
   id: number,
-  date: string | null,
+  startTime: string | null,
+  endTime: string | null,
   text: string,
 ): InferSelectModel<typeof tripDetail> => ({
   id,
   tripId: 42,
-  date,
+  startTime,
+  endTime,
   type: "NOTE",
   data: { text },
   createdAt: new Date("2026-01-01"),
@@ -100,9 +102,16 @@ describe("Trip details page", () => {
     });
     listTripDetailsMock.mockResolvedValue({
       byDate: {
-        "2026-05-12": [createTripDetail(1, "2026-05-12", "Tuesday detail")],
+        "2026-05-12": [
+          createTripDetail(
+            1,
+            "2026-05-12 09:00:00",
+            "2026-05-12 10:00:00",
+            "Tuesday detail",
+          ),
+        ],
       },
-      undated: [createTripDetail(2, null, "Trip-wide detail")],
+      undated: [createTripDetail(2, null, null, "Trip-wide detail")],
     });
 
     const { container } = renderWithProviders(

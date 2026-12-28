@@ -26,21 +26,37 @@ jest.mock("@/components/date-picker/date-picker", () => ({
   default: ({
     name,
     defaultValue,
+    defaultEndValue,
   }: {
     name?: string;
-    defaultValue?: Date;
-  }) => (
-    <input
-      type="hidden"
-      name={name}
-    value={
-      defaultValue
-        ? `${defaultValue.getFullYear()}-${String(defaultValue.getMonth() + 1).padStart(2, "0")}-${String(defaultValue.getDate()).padStart(2, "0")}`
-        : ""
-    }
-      readOnly
-    />
-  ),
+    defaultValue?: { from?: Date; to?: Date };
+    defaultEndValue?: Date;
+  }) => {
+    const formatValue = (date: Date) =>
+      `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}T${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
+    const endValue = defaultEndValue ?? defaultValue?.to;
+
+    return (
+      <>
+        {defaultValue?.from && (
+          <input
+            type="hidden"
+            name={`${name}From`}
+            value={formatValue(defaultValue.from)}
+            readOnly
+          />
+        )}
+        {endValue && (
+          <input
+            type="hidden"
+            name={`${name}To`}
+            value={formatValue(endValue)}
+            readOnly
+          />
+        )}
+      </>
+    );
+  },
 }));
 
 jest.mock("@/trpc/client", () => ({
@@ -79,7 +95,7 @@ describe("NewTripDetailsDialog", () => {
   it("submits the trip detail using form data", async () => {
     const user = userEvent.setup();
     renderWithProviders(
-      <NewTripDetailsDialog tripId={7} date="2026-07-10" />,
+      <NewTripDetailsDialog tripId={7} defaultDate="2026-07-10" />,
       mockRouter,
     );
 
@@ -93,7 +109,8 @@ describe("NewTripDetailsDialog", () => {
 
     expect(mutationState.mutate).toHaveBeenCalledWith({
       tripId: 7,
-      date: "2026-07-10",
+      startTime: "2026-07-10T00:00",
+      endTime: null,
       type: "NOTE",
       data: { text: "A note" },
     });

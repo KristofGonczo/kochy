@@ -10,6 +10,7 @@
     },
     "TripDetails": {
       "dateOutOfRange": "The itinerary item date must be within the trip date range.",
+      "endBeforeStart": "The end time cannot be before the start time.",
       "tripNotFound": "The trip could not be found."
     }
   },
@@ -73,7 +74,8 @@
     "open": "Add itinerary item",
     "title": "Add itinerary item",
     "description": "Add the details for this itinerary item.",
-    "date": "Date",
+    "startTime": "Start time",
+    "endTime": "End time",
     "type": "Type",
     "note": "Note",
     "data": "Data (JSON)",
@@ -94,7 +96,8 @@
   "UpdateTripDetailsDialog": {
     "title": "Edit itinerary item",
     "description": "Update the details for this itinerary item.",
-    "date": "Date",
+    "startTime": "Start time",
+    "endTime": "End time",
     "type": "Type",
     "note": "Note",
     "data": "Data (JSON)",
@@ -139,6 +142,7 @@
     "clearSelection": "Clear selection",
     "openCalendar": "Open calendar",
     "pickADate": "Pick a date",
+    "pickATime": "Pick a time",
     "pickADateRange": "Pick a date range",
     "pickDates": "Pick dates"
   }

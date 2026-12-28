@@ -3,6 +3,7 @@
     "internalServerError": "Kiszolgáló hiba.",
     "TripDetails": {
       "dateOutOfRange": "A programpont dátumának az utazás időtartományába kell esnie.",
+      "endBeforeStart": "A befejezési idő nem lehet korábbi a kezdési időnél.",
       "tripNotFound": "Az utazás nem található."
     },
     "Trips": {
@@ -73,7 +74,8 @@
     "open": "Programpont hozzáadása",
     "title": "Programpont hozzáadása",
     "description": "Add meg a programpont részleteit.",
-    "date": "Dátum",
+    "startTime": "Kezdési idő",
+    "endTime": "Befejezési idő",
     "type": "Típus",
     "note": "Jegyzet",
     "data": "Adatok (JSON)",
@@ -94,7 +96,8 @@
   "UpdateTripDetailsDialog": {
     "title": "Programpont szerkesztése",
     "description": "Módosítsd a programpont részleteit.",
-    "date": "Dátum",
+    "startTime": "Kezdési idő",
+    "endTime": "Befejezési idő",
     "type": "Típus",
     "note": "Jegyzet",
     "data": "Adatok (JSON)",
@@ -139,6 +142,7 @@
     "clearSelection": "Kijelölés törlése",
     "openCalendar": "Naptár megnyitása",
     "pickADate": "Válassz dátumot",
+    "pickATime": "Válassz időpontot",
     "pickADateRange": "Válassz dátumtartományt",
     "pickDates": "Válassz dátumokat"
   }

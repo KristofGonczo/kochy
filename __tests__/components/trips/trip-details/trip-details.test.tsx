@@ -22,13 +22,22 @@ jest.mock(
   }),
 );
 
+jest.mock(
+  "@/components/pages/trips/update-trip-details-dialog/update-trip-details-dialog",
+  () => ({
+    __esModule: true,
+    default: () => null,
+  }),
+);
+
 const createTripDetail = (
   id: number,
   data: InferSelectModel<typeof tripDetail>["data"],
 ): InferSelectModel<typeof tripDetail> => ({
   id,
   tripId: 7,
-  date: "2026-07-12",
+  startTime: "2026-07-12 10:00:00",
+  endTime: "2026-07-12 12:00:00",
   type: "NOTE",
   data,
   createdAt: new Date("2026-01-01T00:00:00Z"),
@@ -43,7 +52,7 @@ describe("TripDetails", () => {
         emptyMessage="No details for this day."
         addItemLabel="Add itinerary item"
         tripId={7}
-        date="2026-07-12"
+        defaultDate="2026-07-12"
       />,
     );
 

@@ -73,11 +73,15 @@ const UpdateTripDetailsDialog = ({
       return;
     }
 
-    const date = formData.get("date");
+    const startTime = formData.get("timeFrom");
+    const endTime = formData.get("timeTo");
+
     updateTripDetail.mutate({
       id: detail.id,
       tripId: detail.tripId,
-      date: typeof date === "string" && date !== "" ? date : null,
+      startTime:
+        typeof startTime === "string" && startTime !== "" ? startTime : null,
+      endTime: typeof endTime === "string" && endTime !== "" ? endTime : null,
       type: "NOTE",
       data,
     });
@@ -95,10 +99,13 @@ const UpdateTripDetailsDialog = ({
           <DialogDescription>{t("description")}</DialogDescription>
         </DialogHeader>
         <TripDetailForm
-          date={detail.date}
+          startTime={detail.startTime}
+          endTime={detail.endTime}
+          defaultDate={null}
           initialData={detail.data}
           onSubmit={handleSubmit}
-          dateLabel={t("date")}
+          startTimeLabel={t("startTime")}
+          endTimeLabel={t("endTime")}
           typeLabel={t("type")}
           noteLabel={t("note")}
           dataLabel={t("data")}
