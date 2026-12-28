@@ -100,8 +100,17 @@ describe("NewTripDetailsDialog", () => {
     );
 
     await user.click(screen.getByRole("button", { name: messages.NewTripDetailsDialog.open }));
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+    const noteType = screen.getByRole("radio", {
+      name: messages.NewTripDetailsDialog.note,
+    });
+    expect(noteType).toBeChecked();
+    await user.click(noteType);
+    await user.click(
+      screen.getByRole("button", { name: messages.NewTripDetailsDialog.continue }),
+    );
     fireEvent.change(screen.getByRole("textbox"), {
-      target: { value: '{"text":"A note"}' },
+      target: { value: "A **note**" },
     });
     await user.click(
       screen.getByRole("button", { name: messages.NewTripDetailsDialog.save }),
@@ -112,7 +121,26 @@ describe("NewTripDetailsDialog", () => {
       startTime: "2026-07-10T00:00",
       endTime: null,
       type: "NOTE",
-      data: { text: "A note" },
+      data: { text: "A **note**" },
     });
+  });
+
+  it("shows a Markdown preview on the details page", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(
+      <NewTripDetailsDialog tripId={7} defaultDate={null} />,
+      mockRouter,
+    );
+
+    await user.click(screen.getByRole("button", { name: messages.NewTripDetailsDialog.open }));
+    await user.click(
+      screen.getByRole("button", { name: messages.NewTripDetailsDialog.continue }),
+    );
+    fireEvent.change(screen.getByRole("textbox"), {
+      target: { value: "**formatted note**" },
+    });
+
+    expect(screen.getByLabelText(messages.NewTripDetailsDialog.preview))
+      .toHaveTextContent("**formatted note**");
   });
 });

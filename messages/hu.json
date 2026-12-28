@@ -73,16 +73,19 @@
   "NewTripDetailsDialog": {
     "open": "Programpont hozzáadása",
     "title": "Programpont hozzáadása",
+    "typeDescription": "Válaszd ki a hozzáadandó programpont típusát.",
     "description": "Add meg a programpont részleteit.",
     "startTime": "Kezdési idő",
     "endTime": "Befejezési idő",
     "type": "Típus",
     "note": "Jegyzet",
-    "data": "Adatok (JSON)",
+    "text": "Szöveg (Markdown)",
+    "preview": "Előnézet",
+    "continue": "Tovább",
+    "back": "Vissza",
     "cancel": "Mégse",
     "save": "Mentés",
-    "invalidData": "Adj meg érvényes JSON-adatot.",
-    "invalidJson": "Az adatoknak érvényes JSON-formátumúnak kell lenniük."
+    "invalidText": "Írj szöveget a jegyzethez."
   },
   "TripCardActions": {
     "edit": "Szerkesztés",
@@ -98,12 +101,11 @@
     "description": "Módosítsd a programpont részleteit.",
     "startTime": "Kezdési idő",
     "endTime": "Befejezési idő",
-    "type": "Típus",
-    "note": "Jegyzet",
-    "data": "Adatok (JSON)",
+    "text": "Szöveg (Markdown)",
+    "preview": "Előnézet",
     "cancel": "Mégse",
     "save": "Mentés",
-    "invalidJson": "Az adatoknak érvényes JSON-formátumúnak kell lenniük."
+    "invalidText": "Írj szöveget a jegyzethez."
   },
   "DeleteTripDetailDialog": {
     "title": "Programpont törlése",

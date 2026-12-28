@@ -116,9 +116,7 @@ describe("UpdateTripDetailsDialog", () => {
       mockRouter,
     );
 
-    expect(screen.getByRole("textbox")).toHaveValue(
-      JSON.stringify(detail.data, null, 2),
-    );
+    expect(screen.getByRole("textbox")).toHaveValue("Dinner reservation");
     expect(document.querySelector('input[name="timeFrom"]')).toHaveValue(
       "2026-07-12T18:00",
     );
@@ -126,7 +124,7 @@ describe("UpdateTripDetailsDialog", () => {
       "2026-07-12T20:00",
     );
     fireEvent.change(screen.getByRole("textbox"), {
-      target: { value: '{"text":"Updated reservation"}' },
+      target: { value: "Updated **reservation**" },
     });
     await user.click(
       screen.getByRole("button", {
@@ -140,7 +138,7 @@ describe("UpdateTripDetailsDialog", () => {
       startTime: "2026-07-12T18:00",
       endTime: "2026-07-12T20:00",
       type: "NOTE",
-      data: { text: "Updated reservation" },
+      data: { text: "Updated **reservation**" },
     });
 
     const onSuccess = mockMutationOptions.mock.calls[0][0].onSuccess;
@@ -152,8 +150,7 @@ describe("UpdateTripDetailsDialog", () => {
     expect(mockRouter.refresh).toHaveBeenCalled();
   });
 
-  it("shows a validation error instead of submitting invalid JSON", async () => {
-    const user = userEvent.setup();
+  it("opens directly on note details without allowing its type to change", async () => {
     renderWithProviders(
       <UpdateTripDetailsDialog
         detail={detail}
@@ -162,20 +159,10 @@ describe("UpdateTripDetailsDialog", () => {
       />,
       mockRouter,
     );
-    fireEvent.change(screen.getByRole("textbox"), {
-      target: { value: "invalid json" },
-    });
-
-    await user.click(
-      screen.getByRole("button", {
-        name: messages.UpdateTripDetailsDialog.save,
-      }),
-    );
-
-    expect(mutationState.mutate).not.toHaveBeenCalled();
-    expect(screen.getByRole("alert")).toHaveTextContent(
-      messages.UpdateTripDetailsDialog.invalidJson,
-    );
+    expect(screen.getByRole("textbox")).toBeInTheDocument();
+    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+    expect(screen.getByLabelText(messages.UpdateTripDetailsDialog.preview))
+      .toBeInTheDocument();
   });
 
   it("submits null times for an unscheduled trip detail", async () => {
@@ -201,7 +188,7 @@ describe("UpdateTripDetailsDialog", () => {
       startTime: null,
       endTime: null,
       type: "NOTE",
-      data: detail.data,
+      data: { text: "Dinner reservation" },
     });
   });
 
@@ -232,7 +219,7 @@ describe("UpdateTripDetailsDialog", () => {
       startTime: null,
       endTime: "2026-07-12T20:00",
       type: "NOTE",
-      data: detail.data,
+      data: { text: "Dinner reservation" },
     });
   });
 });

@@ -21,9 +21,34 @@ import { parseDateTimeLocal, toUtcWallClockDate } from "@/lib/date";
 import { InferSelectModel } from "drizzle-orm/table";
 import { Ellipsis, Pencil, Trash2 } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
+import type { ComponentType } from "react";
 import { useState } from "react";
+import ReactMarkdown from "react-markdown";
 
 export type TripDetail = InferSelectModel<typeof tripDetail>;
+
+const NoteDetailContent = ({ data }: { data: unknown }) => {
+  const text =
+    typeof data === "object" &&
+    data !== null &&
+    "text" in data &&
+    typeof data.text === "string"
+      ? data.text
+      : "";
+
+  return (
+    <div className="text-sm [&_a]:text-primary [&_a]:underline [&_h1]:mb-2 [&_h1]:text-xl [&_h2]:mb-2 [&_h2]:text-lg [&_li]:ml-5 [&_li]:list-disc [&_ol]:my-2 [&_p]:my-2 [&_ul]:my-2">
+      <ReactMarkdown>{text}</ReactMarkdown>
+    </div>
+  );
+};
+
+const detailContent: Record<
+  TripDetail["type"],
+  ComponentType<{ data: unknown }>
+> = {
+  NOTE: NoteDetailContent,
+};
 
 const TripDetailCard = ({ detail }: { detail: TripDetail }) => {
   const t = useTranslations("TripDetailCardActions");
@@ -51,6 +76,7 @@ const TripDetailCard = ({ detail }: { detail: TripDetail }) => {
           },
         )
       : null;
+  const DetailContent = detailContent[detail.type];
 
   return (
     <>
@@ -106,9 +132,7 @@ const TripDetailCard = ({ detail }: { detail: TripDetail }) => {
                 : startTime || endTime}
             </p>
           )}
-          <pre className="overflow-x-auto whitespace-pre-wrap wrap-break-word font-mono text-xs">
-            {JSON.stringify(detail.data, null, 2)}
-          </pre>
+          <DetailContent data={detail.data} />
         </CardContent>
       </Card>
     </>

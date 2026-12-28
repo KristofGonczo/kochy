@@ -17,9 +17,6 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { z } from "zod";
-
-type JsonData = z.infer<ReturnType<typeof z.json>>;
 
 const UpdateTripDetailsDialog = ({
   detail,
@@ -59,17 +56,9 @@ const UpdateTripDetailsDialog = ({
   const handleSubmit = (formData: FormData) => {
     setSubmissionError(null);
 
-    const rawData = formData.get("data");
-    if (typeof rawData !== "string") {
-      setSubmissionError(t("invalidJson"));
-      return;
-    }
-
-    let data: JsonData;
-    try {
-      data = z.json().parse(JSON.parse(rawData));
-    } catch {
-      setSubmissionError(t("invalidJson"));
+    const text = formData.get("text");
+    if (typeof text !== "string") {
+      setSubmissionError(t("invalidText"));
       return;
     }
 
@@ -82,8 +71,8 @@ const UpdateTripDetailsDialog = ({
       startTime:
         typeof startTime === "string" && startTime !== "" ? startTime : null,
       endTime: typeof endTime === "string" && endTime !== "" ? endTime : null,
-      type: "NOTE",
-      data,
+      type: detail.type,
+      data: { text },
     });
   };
 
@@ -99,16 +88,24 @@ const UpdateTripDetailsDialog = ({
           <DialogDescription>{t("description")}</DialogDescription>
         </DialogHeader>
         <TripDetailForm
+          key={`${detail.id}-${open}`}
+          type={detail.type}
           startTime={detail.startTime}
           endTime={detail.endTime}
           defaultDate={null}
-          initialData={detail.data}
+          initialText={
+            typeof detail.data === "object" &&
+            detail.data !== null &&
+            "text" in detail.data &&
+            typeof detail.data.text === "string"
+              ? detail.data.text
+              : ""
+          }
           onSubmit={handleSubmit}
           startTimeLabel={t("startTime")}
           endTimeLabel={t("endTime")}
-          typeLabel={t("type")}
-          noteLabel={t("note")}
-          dataLabel={t("data")}
+          textLabel={t("text")}
+          previewLabel={t("preview")}
         >
           {errorMessage && (
             <p role="alert" className="text-sm text-destructive">

@@ -12,12 +12,23 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { tripDetailType } from "@/db/schema";
 import { useTRPC } from "@/trpc/client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Plus } from "lucide-react";
+import { Check, FileText, Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+
+type TripDetailType = (typeof tripDetailType.enumValues)[number];
+
+const detailTypes = [
+  { value: "NOTE", label: "note" },
+] as const satisfies readonly { value: TripDetailType; label: "note" }[];
+
+const detailTypeIcons: Record<TripDetailType, typeof FileText> = {
+  NOTE: FileText,
+};
 
 const NewTripDetailsDialog = ({
   tripId,
@@ -29,6 +40,7 @@ const NewTripDetailsDialog = ({
   triggerLabel?: string;
 }) => {
   const t = useTranslations("NewTripDetailsDialog");
+  const typeLabels: Record<TripDetailType, string> = { NOTE: t("note") };
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const createTripDetail = useMutation(
@@ -45,10 +57,17 @@ const NewTripDetailsDialog = ({
   const router = useRouter();
 
   const [open, setOpen] = useState(false);
+  const [step, setStep] = useState<"type" | "details">("type");
+  const [selectedType, setSelectedType] = useState<TripDetailType>("NOTE");
   const [submissionError, setSubmissionError] = useState<string | null>(null);
 
   const handleSubmit = (formData: FormData) => {
     setSubmissionError(null);
+    const text = formData.get("text");
+    if (typeof text !== "string") {
+      setSubmissionError(t("invalidText"));
+      return;
+    }
     const startTime = formData.get("timeFrom");
     const endTime = formData.get("timeTo");
 
@@ -57,8 +76,8 @@ const NewTripDetailsDialog = ({
       startTime:
         typeof startTime === "string" && startTime !== "" ? startTime : null,
       endTime: typeof endTime === "string" && endTime !== "" ? endTime : null,
-      type: "NOTE",
-      data: JSON.parse(formData.get("data") as string),
+      type: selectedType,
+      data: { text },
     });
   };
 
@@ -72,6 +91,8 @@ const NewTripDetailsDialog = ({
       onOpenChange={(isOpen) => {
         setOpen(isOpen);
         if (!isOpen) {
+          setStep("type");
+          setSelectedType("NOTE");
           createTripDetail.reset();
           setSubmissionError(null);
         }
@@ -91,29 +112,82 @@ const NewTripDetailsDialog = ({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{t("title")}</DialogTitle>
-          <DialogDescription>{t("description")}</DialogDescription>
+          <DialogDescription>
+            {step === "type" ? t("typeDescription") : t("description")}
+          </DialogDescription>
         </DialogHeader>
-        <TripDetailForm
-          defaultDate={defaultDate}
-          onSubmit={handleSubmit}
-          startTimeLabel={t("startTime")}
-          endTimeLabel={t("endTime")}
-          typeLabel={t("type")}
-          noteLabel={t("note")}
-          dataLabel={t("data")}
-        >
-          {errorMessage && (
-            <p className="text-sm text-destructive">{errorMessage}</p>
-          )}
-          <DialogFooter>
-            <DialogClose render={<Button type="button" variant="outline" />}>
-              {t("cancel")}
-            </DialogClose>
-            <Button type="submit" disabled={createTripDetail.isPending}>
-              {t("save")}
-            </Button>
-          </DialogFooter>
-        </TripDetailForm>
+        {step === "type" ? (
+          <>
+            <fieldset aria-label={t("type")} className="grid gap-3">
+              {detailTypes.map((type) => {
+                const Icon = detailTypeIcons[type.value];
+                const selected = selectedType === type.value;
+
+                return (
+                  <label
+                    key={type.value}
+                    htmlFor={`detail-type-${type.value}`}
+                    className="flex cursor-pointer items-center gap-3 rounded-2xl border border-border p-4 transition-colors hover:bg-muted/50 has-[:checked]:border-primary has-[:checked]:bg-primary/5 has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/30"
+                  >
+                    <input
+                      id={`detail-type-${type.value}`}
+                      className="sr-only"
+                      type="radio"
+                      name="detail-type"
+                      value={type.value}
+                      checked={selected}
+                      onChange={() => setSelectedType(type.value)}
+                    />
+                    <Icon aria-hidden="true" className="size-5" />
+                    <span className="flex-1">{typeLabels[type.value]}</span>
+                    {selected && (
+                      <Check aria-hidden="true" className="size-4" />
+                    )}
+                  </label>
+                );
+              })}
+            </fieldset>
+            <DialogFooter>
+              <DialogClose render={<Button type="button" variant="outline" />}>
+                {t("cancel")}
+              </DialogClose>
+              <Button type="button" onClick={() => setStep("details")}>
+                {t("continue")}
+              </Button>
+            </DialogFooter>
+          </>
+        ) : (
+          <TripDetailForm
+            type={selectedType}
+            defaultDate={defaultDate}
+            onSubmit={handleSubmit}
+            startTimeLabel={t("startTime")}
+            endTimeLabel={t("endTime")}
+            textLabel={t("text")}
+            previewLabel={t("preview")}
+          >
+            {errorMessage && (
+              <p role="alert" className="text-sm text-destructive">
+                {errorMessage}
+              </p>
+            )}
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setStep("type")}
+              >
+                {t("back")}
+              </Button>
+              <DialogClose render={<Button type="button" variant="outline" />}>
+                {t("cancel")}
+              </DialogClose>
+              <Button type="submit" disabled={createTripDetail.isPending}>
+                {t("save")}
+              </Button>
+            </DialogFooter>
+          </TripDetailForm>
+        )}
       </DialogContent>
     </Dialog>
   );

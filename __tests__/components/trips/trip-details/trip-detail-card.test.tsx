@@ -71,6 +71,14 @@ describe("TripDetailCard", () => {
     ).not.toHaveTextContent(" - ");
   });
 
+  it("renders Markdown source for note content", () => {
+    renderWithProviders(
+      <TripDetailCard detail={{ ...detail, data: { text: "A **bold** note" } }} />,
+    );
+
+    expect(screen.getByText("A **bold** note")).toBeInTheDocument();
+  });
+
   it("opens the delete confirmation for the selected detail", async () => {
     const user = userEvent.setup();
     renderWithProviders(<TripDetailCard detail={detail} />);
