@@ -67,9 +67,9 @@ describe("TripDetailCard", () => {
       <TripDetailCard detail={{ ...detail, endTime: detail.startTime }} />,
     );
 
-    expect(
-      container.querySelector('[data-slot="card-content"] p'),
-    ).not.toHaveTextContent(" - ");
+    const cardTitle = container.querySelector('[data-slot="card-title"]');
+    expect(cardTitle).toBeInTheDocument();
+    expect(cardTitle).not.toHaveTextContent(" - ");
   });
 
   it("renders Markdown source for note content", () => {

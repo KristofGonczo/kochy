@@ -88,6 +88,31 @@ describe("NewTripDetailsDialog", () => {
     mockMutationOptions.mockImplementation((options) => options);
   });
 
+  it("shows future trip detail types as disabled options", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(
+      <NewTripDetailsDialog tripId={7} defaultDate={null} />,
+      mockRouter,
+    );
+
+    await user.click(
+      screen.getByRole("button", { name: messages.NewTripDetailsDialog.open }),
+    );
+
+    expect(
+      screen.getByRole("radio", {
+        name: messages.NewTripDetailsDialog.note,
+      }),
+    ).toBeEnabled();
+    for (const label of [
+      messages.NewTripDetailsDialog.transfer,
+      messages.NewTripDetailsDialog.lodging,
+      messages.NewTripDetailsDialog.activity,
+    ]) {
+      expect(screen.getByRole("radio", { name: label })).toBeDisabled();
+    }
+  });
+
   it("submits the trip detail using form data", async () => {
     const user = userEvent.setup();
     renderWithProviders(

@@ -15,7 +15,14 @@ import {
 import { tripDetailType } from "@/db/schema";
 import { useTRPC } from "@/trpc/client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Check, FileText, Plus } from "lucide-react";
+import {
+  BedDouble,
+  Bus,
+  Check,
+  FerrisWheel,
+  NotebookText,
+  Plus,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { startTransition, useActionState, useState } from "react";
@@ -49,12 +56,11 @@ const getFormValue = (formData: FormData, name: string) => {
 };
 
 const detailTypes = [
-  { value: "NOTE", label: "note" },
-] as const satisfies readonly { value: TripDetailType; label: "note" }[];
-
-const detailTypeIcons: Record<TripDetailType, typeof FileText> = {
-  NOTE: FileText,
-};
+  { value: "NOTE", label: "note", icon: NotebookText },
+  { value: "TRANSFER", label: "transfer", icon: Bus, disabled: true },
+  { value: "LODGING", label: "lodging", icon: BedDouble, disabled: true },
+  { value: "ACTIVITY", label: "activity", icon: FerrisWheel, disabled: true },
+] as const;
 
 const NewTripDetailsDialog = ({
   tripId,
@@ -66,7 +72,12 @@ const NewTripDetailsDialog = ({
   triggerLabel?: string;
 }) => {
   const t = useTranslations("NewTripDetailsDialog");
-  const typeLabels: Record<TripDetailType, string> = { NOTE: t("note") };
+  const typeLabels: Record<(typeof detailTypes)[number]["value"], string> = {
+    NOTE: t("note"),
+    TRANSFER: t("transfer"),
+    LODGING: t("lodging"),
+    ACTIVITY: t("activity"),
+  };
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const createTripDetail = useMutation(
@@ -169,14 +180,19 @@ const NewTripDetailsDialog = ({
           <>
             <fieldset aria-label={t("type")} className="grid gap-3">
               {detailTypes.map((type) => {
-                const Icon = detailTypeIcons[type.value];
+                const Icon = type.icon;
                 const selected = selectedType === type.value;
+                const disabled = "disabled" in type;
 
                 return (
                   <label
                     key={type.value}
                     htmlFor={`detail-type-${type.value}`}
-                    className="flex cursor-pointer items-center gap-3 rounded-2xl border border-border p-4 transition-colors hover:bg-muted/50 has-[:checked]:border-primary has-[:checked]:bg-primary/5 has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/30"
+                    className={`flex items-center gap-3 rounded-2xl border border-border p-4 transition-colors ${
+                      disabled
+                        ? "cursor-not-allowed opacity-50"
+                        : "cursor-pointer hover:bg-muted/50"
+                    } has-[:checked]:border-primary has-[:checked]:bg-primary/5 has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/30`}
                   >
                     <input
                       id={`detail-type-${type.value}`}
@@ -185,7 +201,12 @@ const NewTripDetailsDialog = ({
                       name="detail-type"
                       value={type.value}
                       checked={selected}
-                      onChange={() => setSelectedType(type.value)}
+                      disabled={disabled}
+                      onChange={() => {
+                        if (!disabled) {
+                          setSelectedType(type.value);
+                        }
+                      }}
                     />
                     <Icon aria-hidden="true" className="size-5" />
                     <span className="flex-1">{typeLabels[type.value]}</span>
