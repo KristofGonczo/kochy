@@ -12,7 +12,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import type { ActionState } from "@/lib/forms";
+import { getFormValue, type ActionState } from "@/lib/forms";
 import { useTRPC } from "@/trpc/client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
@@ -32,11 +32,6 @@ const initialActionState: ActionState<SubmittedValues> = {
   errorMessage: null,
   values: null,
   submissionCount: 0,
-};
-
-const getFormValue = (formData: FormData, name: string) => {
-  const value = formData.get(name);
-  return typeof value === "string" ? value : "";
 };
 
 const getDetailText = (detail: TripDetail) =>

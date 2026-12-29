@@ -11,7 +11,11 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { authClient } from "@/lib/auth-client";
-import type { ActionState } from "@/lib/forms";
+import {
+  getFormBooleanValue,
+  getFormValue,
+  type ActionState,
+} from "@/lib/forms";
 import { useTranslations } from "next-intl";
 import Form from "next/form";
 import { useRouter } from "next/navigation";
@@ -28,11 +32,6 @@ const initialActionState: ActionState<SubmittedValues> = {
   submissionCount: 0,
 };
 
-const getFormValue = (formData: FormData, name: string) => {
-  const value = formData.get(name);
-  return typeof value === "string" ? value : "";
-};
-
 export function LoginForm() {
   const router = useRouter();
   const t = useTranslations("Login");
@@ -41,7 +40,7 @@ export function LoginForm() {
     async (previousState: ActionState<SubmittedValues>, formData: FormData) => {
       const values = {
         email: getFormValue(formData, "email"),
-        rememberMe: formData.get("rememberMe") === "on",
+        rememberMe: getFormBooleanValue(formData, "rememberMe"),
       };
 
       try {

@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
-import type { ActionState } from "@/lib/forms";
+import { getFormValue, type ActionState } from "@/lib/forms";
 import { useTranslations } from "next-intl";
 import Form from "next/form";
 import { useRouter } from "next/navigation";
@@ -19,11 +19,6 @@ const initialActionState: ActionState<SubmittedValues> = {
   errorMessage: null,
   values: null,
   submissionCount: 0,
-};
-
-const getFormValue = (formData: FormData, name: string) => {
-  const value = formData.get(name);
-  return typeof value === "string" ? value : "";
 };
 
 export function SignupForm() {
