@@ -1,6 +1,7 @@
 import "@/app/globals.css";
 import "@testing-library/jest-dom";
 import { render } from "@testing-library/react";
+import { TextDecoder, TextEncoder } from "node:util";
 import { NextIntlClientProvider } from "next-intl";
 import {
   AppRouterContext,
@@ -10,11 +11,26 @@ import type { ReactElement, ReactNode } from "react";
 import * as React from "react";
 import messages from "./messages/en.json";
 
-jest.mock("next-intl/server", () => ({
-  getTranslations: jest.fn(async (namespace: keyof typeof messages) => {
-    const namespaceMessages = messages[namespace] as Record<string, string>;
+Object.assign(globalThis, { TextDecoder, TextEncoder });
 
-    return (key: string) => namespaceMessages[key];
+jest.mock("next-intl/server", () => ({
+  getFormatter: jest.fn(async () => ({
+    dateTime: (date: Date, options?: Intl.DateTimeFormatOptions) =>
+      new Intl.DateTimeFormat("en-US", options).format(date),
+  })),
+  getTranslations: jest.fn(async (namespace: keyof typeof messages) => {
+    const namespaceMessages = messages[namespace];
+
+    return (key: string) =>
+      key.split(".").reduce<unknown>(
+        (current, segment) =>
+          typeof current === "object" &&
+          current !== null &&
+          segment in current
+            ? Reflect.get(current, segment)
+            : undefined,
+        namespaceMessages,
+      );
   }),
 }));
 

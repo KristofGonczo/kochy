@@ -76,6 +76,36 @@ describe("LoginForm", () => {
     },
   );
 
+  it("disables the submit button while signing in", async () => {
+    const user = userEvent.setup();
+    const router = createTestRouter();
+    let resolveSignIn:
+      | ((value: { data: null; error: null }) => void)
+      | undefined;
+    const signInPromise = new Promise<{ data: null; error: null }>((resolve) => {
+      resolveSignIn = resolve;
+    });
+    (authClient.signIn.email as jest.Mock).mockReturnValue(signInPromise);
+    renderWithProviders(<LoginForm />, router);
+
+    await user.type(
+      screen.getByRole("textbox", { name: "Email" }),
+      "user@example.com",
+    );
+    await user.type(screen.getByLabelText("Password"), "password123");
+    await user.click(screen.getByRole("button", { name: "Sign in" }));
+
+    expect(
+      screen.getByRole("button", { name: "Signing in..." }),
+    ).toBeDisabled();
+    resolveSignIn?.({ data: null, error: null });
+
+    await waitFor(() => {
+      expect(router.push).toHaveBeenCalledWith("/");
+      expect(screen.getByRole("button", { name: "Sign in" })).toBeEnabled();
+    });
+  });
+
   it("shows the authentication error and does not navigate", async () => {
     const user = userEvent.setup();
     const router = createTestRouter();
@@ -90,10 +120,17 @@ describe("LoginForm", () => {
       "user@example.com",
     );
     await user.type(screen.getByLabelText("Password"), "wrong-password");
+    await user.click(screen.getByRole("checkbox", { name: "Remember me" }));
     await user.click(screen.getByRole("button", { name: "Sign in" }));
 
     expect(await screen.findByText("Invalid credentials")).toBeInTheDocument();
     expect(router.push).not.toHaveBeenCalled();
+    expect(screen.getByRole("textbox", { name: "Email" })).toHaveValue(
+      "user@example.com",
+    );
+    expect(
+      screen.getByRole("checkbox", { name: "Remember me" }),
+    ).toBeChecked();
   });
 
   it("shows the translated fallback for a non-Error rejection", async () => {

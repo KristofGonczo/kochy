@@ -1,10 +1,31 @@
 {
   "Backend": {
     "internalServerError": "Internal server error.",
-    "nameRequired": "Name is required.",
-    "fromRequired": "The start date is required.",
-    "toRequired": "The end date is required.",
-    "toBeforeFrom": "The end date cannot be before the start date."
+    "Trips": {
+      "nameRequired": "Name is required.",
+      "fromRequired": "The start date is required.",
+      "toRequired": "The end date is required.",
+      "toBeforeFrom": "The end date cannot be before the start date.",
+      "invalidInput": "Enter valid trip details.",
+      "invalidId": "The trip identifier is invalid.",
+      "invalidStartDate": "Enter a valid start date.",
+      "invalidEndDate": "Enter a valid end date.",
+      "dateRangeConflictsWithItems": "The trip dates cannot be changed because an itinerary item falls outside the new date range."
+    },
+    "TripDetails": {
+      "dateOutOfRange": "The itinerary item date must be within the trip date range.",
+      "endBeforeStart": "The end time cannot be before the start time.",
+      "tripNotFound": "The trip could not be found.",
+      "invalidInput": "Enter valid itinerary item details.",
+      "invalidTripId": "The trip identifier is invalid.",
+      "invalidDetailId": "The itinerary item identifier is invalid.",
+      "invalidStartTime": "Enter a valid start time.",
+      "invalidEndTime": "Enter a valid end time.",
+      "invalidType": "Choose a valid itinerary item type.",
+      "titleRequired": "Enter a title for this itinerary item.",
+      "invalidData": "Enter valid itinerary item data.",
+      "textRequired": "Enter text for this note."
+    }
   },
   "Login": {
     "title": "Welcome back",
@@ -50,11 +71,64 @@
     "createTrip": "Create Trip"
   },
   "Trips": {
+    "title": "Trips",
     "searchPlaceholder": "Search trips..."
+  },
+  "Trip": {
+    "generalDetails": "General details",
+    "toggleDay": "Toggle {date}",
+    "tripWideEmpty": "No general details have been added to this trip yet.",
+    "dayEmpty": "No itinerary items have been added for this day yet."
+  },
+  "TripDetails": {
+    "addItineraryItem": "Add itinerary item"
+  },
+  "NewTripDetailsDialog": {
+    "open": "Add itinerary item",
+    "title": "Add itinerary item",
+    "typeDescription": "Choose the kind of itinerary item to add.",
+    "description": "Add the details for this itinerary item.",
+    "startTime": "Start time",
+    "endTime": "End time",
+    "detailTitle": "Title",
+    "type": "Type",
+    "note": "Note",
+    "transfer": "Transfer",
+    "lodging": "Lodging",
+    "activity": "Activity",
+    "text": "Text (Markdown)",
+    "preview": "Preview",
+    "continue": "Continue",
+    "back": "Back",
+    "cancel": "Cancel",
+    "save": "Save"
   },
   "TripCardActions": {
     "edit": "Edit",
     "delete": "Delete"
+  },
+  "TripDetailCardActions": {
+    "moreActions": "More actions",
+    "edit": "Edit",
+    "delete": "Delete"
+  },
+  "UpdateTripDetailsDialog": {
+    "title": "Edit itinerary item",
+    "description": "Update the details for this itinerary item.",
+    "startTime": "Start time",
+    "endTime": "End time",
+    "detailTitle": "Title",
+    "text": "Text (Markdown)",
+    "preview": "Preview",
+    "cancel": "Cancel",
+    "save": "Save"
+  },
+  "DeleteTripDetailDialog": {
+    "title": "Delete itinerary item",
+    "description": "Are you sure you want to delete this itinerary item? This action cannot be undone.",
+    "deleting": "Deleting...",
+    "delete": "Delete",
+    "cancel": "Cancel"
   },
   "NewTrip": {
     "open": "Create trip",
@@ -83,6 +157,11 @@
     "cancel": "Cancel"
   },
   "DatePicker": {
-    "pickADate": "Pick a date"
+    "clearSelection": "Clear selection",
+    "openCalendar": "Open calendar",
+    "pickADate": "Pick a date",
+    "pickATime": "Pick a time",
+    "pickADateRange": "Pick a date range",
+    "pickDates": "Pick dates"
   }
 }

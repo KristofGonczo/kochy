@@ -7,9 +7,11 @@ const createJestConfig = nextJest({
 
 const config: Config = {
   testEnvironment: "jsdom",
+  testMatch: ["**/?(*.)+(test).[jt]s?(x)", "**/__tests__/**/*.test.[jt]s?(x)"],
   setupFilesAfterEnv: ["<rootDir>/jest.setup.ts"],
   moduleNameMapper: {
     "^@/(.*)$": "<rootDir>/$1",
+    "^react-markdown$": "<rootDir>/__tests__/mocks/react-markdown.tsx",
   },
   collectCoverage: true,
   collectCoverageFrom: [

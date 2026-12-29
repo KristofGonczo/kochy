@@ -11,42 +11,64 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { authClient } from "@/lib/auth-client";
+import {
+  getFormBooleanValue,
+  getInitialActionState,
+  getFormValue,
+  type ActionState,
+} from "@/lib/forms";
 import { useTranslations } from "next-intl";
 import Form from "next/form";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useActionState } from "react";
+
+type SubmittedValues = {
+  email: string;
+  rememberMe: boolean;
+};
+
+const initialActionState = getInitialActionState<SubmittedValues>();
 
 export function LoginForm() {
   const router = useRouter();
   const t = useTranslations("Login");
 
-  const [error, setError] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [actionState, formAction, isPending] = useActionState(
+    async (previousState: ActionState<SubmittedValues>, formData: FormData) => {
+      const values = {
+        email: getFormValue(formData, "email"),
+        rememberMe: getFormBooleanValue(formData, "rememberMe"),
+      };
 
-  async function handleSubmit(formData: FormData) {
-    try {
-      setError(null);
-      setIsSubmitting(true);
+      try {
+        const result = await authClient.signIn.email({
+          email: values.email,
+          password: getFormValue(formData, "password"),
+          rememberMe: values.rememberMe,
+          callbackURL: "/",
+        });
 
-      const result = await authClient.signIn.email({
-        email: String(formData.get("email")),
-        password: String(formData.get("password")),
-        rememberMe: formData.get("rememberMe") === "on",
-        callbackURL: "/",
-      });
+        if (result.error) throw new Error(result.error.message);
 
-      if (result.error) throw new Error(result.error.message);
-
-      router.push("/");
-    } catch (error) {
-      setError(error instanceof Error ? error.message : t("error"));
-    } finally {
-      setIsSubmitting(false);
-    }
-  }
+        router.push("/");
+        return {
+          errorMessage: null,
+          values: null,
+          submissionCount: previousState.submissionCount + 1,
+        };
+      } catch (error) {
+        return {
+          errorMessage: error instanceof Error ? error.message : t("error"),
+          values,
+          submissionCount: previousState.submissionCount + 1,
+        };
+      }
+    },
+    initialActionState,
+  );
 
   return (
-    <Form action={handleSubmit}>
+    <Form action={formAction} key={actionState.submissionCount}>
       <FieldGroup>
         <Field>
           <FieldLabel htmlFor="email">{t("email")}</FieldLabel>
@@ -56,6 +78,7 @@ export function LoginForm() {
             id="email"
             name="email"
             type="email"
+            defaultValue={actionState.values?.email ?? ""}
           />
         </Field>
         <Field>
@@ -69,18 +92,22 @@ export function LoginForm() {
           />
         </Field>
         <Field orientation="horizontal">
-          <Checkbox id="remember-me" name="rememberMe" />
+          <Checkbox
+            defaultChecked={actionState.values?.rememberMe ?? false}
+            id="remember-me"
+            name="rememberMe"
+          />
           <Label htmlFor="remember-me" className="text-muted-foreground">
             {t("rememberMe")}
           </Label>
         </Field>
         <Field>
-          <Button disabled={isSubmitting} type="submit">
-            {isSubmitting ? t("signingIn") : t("signIn")}
+          <Button disabled={isPending} type="submit">
+            {isPending ? t("signingIn") : t("signIn")}
           </Button>
-          {error && (
+          {actionState.errorMessage && (
             <FieldDescription className="text-destructive">
-              {error}
+              {actionState.errorMessage}
             </FieldDescription>
           )}
         </Field>

@@ -1,11 +1,30 @@
 {
   "Backend": {
     "internalServerError": "Kiszolgáló hiba.",
+    "TripDetails": {
+      "dateOutOfRange": "A programpont dátumának az utazás időtartományába kell esnie.",
+      "endBeforeStart": "A befejezési idő nem lehet korábbi a kezdési időnél.",
+      "tripNotFound": "Az utazás nem található.",
+      "invalidInput": "Adj meg érvényes programpont-adatokat.",
+      "invalidTripId": "Az utazás azonosítója érvénytelen.",
+      "invalidDetailId": "A programpont azonosítója érvénytelen.",
+      "invalidStartTime": "Adj meg érvényes kezdési időt.",
+      "invalidEndTime": "Adj meg érvényes befejezési időt.",
+      "invalidType": "Válassz érvényes programponttípust.",
+      "titleRequired": "Add meg a programpont címét.",
+      "invalidData": "Adj meg érvényes programpont-adatokat.",
+      "textRequired": "Írj szöveget a jegyzethez."
+    },
     "Trips": {
       "nameRequired": "A név megadása kötelező.",
       "fromRequired": "A kezdés dátumának megadása kötelező.",
       "toRequired": "A befejezés dátumának megadása kötelező.",
-      "toBeforeFrom": "A befejezés dátuma nem lehet korábbi, mint a kezdés dátuma."
+      "toBeforeFrom": "A befejezés dátuma nem lehet korábbi, mint a kezdés dátuma.",
+      "invalidInput": "Adj meg érvényes utazási adatokat.",
+      "invalidId": "Az utazás azonosítója érvénytelen.",
+      "invalidStartDate": "Adj meg érvényes kezdési dátumot.",
+      "invalidEndDate": "Adj meg érvényes befejezési dátumot.",
+      "dateRangeConflictsWithItems": "Az utazás dátumai nem módosíthatók, mert egy programpont az új dátumtartományon kívülre esne."
     }
   },
   "Login": {
@@ -52,11 +71,64 @@
     "createTrip": "Utazás létrehozása"
   },
   "Trips": {
+    "title": "Utazások",
     "searchPlaceholder": "Utazások keresése..."
+  },
+  "Trip": {
+    "generalDetails": "Általános részletek",
+    "toggleDay": "{date} megnyitása vagy bezárása",
+    "tripWideEmpty": "Ehhez az utazáshoz még nincsenek általános részletek hozzáadva.",
+    "dayEmpty": "Ehhez a naphoz még nincsenek programpontok hozzáadva."
+  },
+  "TripDetails": {
+    "addItineraryItem": "Programpont hozzáadása"
+  },
+  "NewTripDetailsDialog": {
+    "open": "Programpont hozzáadása",
+    "title": "Programpont hozzáadása",
+    "typeDescription": "Válaszd ki a hozzáadandó programpont típusát.",
+    "description": "Add meg a programpont részleteit.",
+    "startTime": "Kezdési idő",
+    "endTime": "Befejezési idő",
+    "detailTitle": "Cím",
+    "type": "Típus",
+    "note": "Jegyzet",
+    "transfer": "Transzfer",
+    "lodging": "Szállás",
+    "activity": "Program",
+    "text": "Szöveg (Markdown)",
+    "preview": "Előnézet",
+    "continue": "Tovább",
+    "back": "Vissza",
+    "cancel": "Mégse",
+    "save": "Mentés"
   },
   "TripCardActions": {
     "edit": "Szerkesztés",
     "delete": "Törlés"
+  },
+  "TripDetailCardActions": {
+    "moreActions": "További műveletek",
+    "edit": "Szerkesztés",
+    "delete": "Törlés"
+  },
+  "UpdateTripDetailsDialog": {
+    "title": "Programpont szerkesztése",
+    "description": "Módosítsd a programpont részleteit.",
+    "startTime": "Kezdési idő",
+    "endTime": "Befejezési idő",
+    "detailTitle": "Cím",
+    "text": "Szöveg (Markdown)",
+    "preview": "Előnézet",
+    "cancel": "Mégse",
+    "save": "Mentés"
+  },
+  "DeleteTripDetailDialog": {
+    "title": "Programpont törlése",
+    "description": "Biztosan törölni szeretnéd ezt a programpontot? Ez a művelet nem visszavonható.",
+    "deleting": "Törlés...",
+    "delete": "Törlés",
+    "cancel": "Mégse"
   },
   "NewTrip": {
     "open": "Utazás létrehozása",
@@ -85,6 +157,11 @@
     "cancel": "Mégse"
   },
   "DatePicker": {
-    "pickADate": "Válassz dátumot"
+    "clearSelection": "Kijelölés törlése",
+    "openCalendar": "Naptár megnyitása",
+    "pickADate": "Válassz dátumot",
+    "pickATime": "Válassz időpontot",
+    "pickADateRange": "Válassz dátumtartományt",
+    "pickDates": "Válassz dátumokat"
   }
 }

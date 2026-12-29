@@ -12,5 +12,12 @@
     "i18n-ally.localesPaths": [
         "i18n",
         "messages"
-    ]
+    ],
+    "chat.tools.terminal.autoApprove": {
+        "pnpm exec jest": true,
+        "/&&/": {
+            "approve": false,
+            "matchCommandLine": true
+        }
+    }
 }
