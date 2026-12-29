@@ -13,6 +13,7 @@ import { Calendar as CalendarIcon, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 export type DatePickerFormProps = {
+  clearable?: boolean;
   name?: string;
   onClear?: () => void;
   placeholder?: string;
@@ -20,6 +21,7 @@ export type DatePickerFormProps = {
 
 type DatePickerPopoverProps = {
   children: ReactNode;
+  clearable?: boolean;
   clearLabel: string;
   formFields: ReactNode;
   hasSelection: boolean;
@@ -31,6 +33,7 @@ type DatePickerPopoverProps = {
 
 const DatePickerPopover = ({
   children,
+  clearable = true,
   clearLabel,
   formFields,
   hasSelection,
@@ -51,7 +54,7 @@ const DatePickerPopover = ({
           value={label}
         />
         <InputGroupAddon className="gap-0" align="inline-end">
-          {hasSelection && (
+          {clearable && hasSelection && (
             <InputGroupButton
               aria-label={clearLabel}
               onClick={onClear}

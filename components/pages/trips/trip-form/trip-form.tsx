@@ -48,6 +48,7 @@ const TripForm = ({
           <FieldLabel>{dateRangeLabel}</FieldLabel>
           <DatePicker
             mode="range"
+            clearable={false}
             selected={{ from: formValues.from, to: formValues.to }}
             onSelect={(range) => {
               onFormValuesChange({

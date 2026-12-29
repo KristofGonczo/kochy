@@ -29,6 +29,42 @@ function getFormData() {
   return new FormData(form);
 }
 
+const nonClearablePickers: [string, () => ReactNode][] = [
+  [
+    "single",
+    () => (
+      <DatePicker
+        mode="single"
+        selected={new Date(2024, 0, 15)}
+        clearable={false}
+      />
+    ),
+  ],
+  [
+    "range",
+    () => (
+      <DatePicker
+        mode="range"
+        selected={{
+          from: new Date(2024, 0, 15),
+          to: new Date(2024, 0, 20),
+        }}
+        clearable={false}
+      />
+    ),
+  ],
+  [
+    "multiple",
+    () => (
+      <DatePicker
+        mode="multiple"
+        selected={[new Date(2024, 0, 15)]}
+        clearable={false}
+      />
+    ),
+  ],
+];
+
 describe("DatePicker", () => {
   it("renders the translated default placeholder when no date is selected", () => {
     renderDatePicker(<DatePicker mode="single" />);
@@ -73,6 +109,17 @@ describe("DatePicker", () => {
       "Choose a day",
     );
   });
+
+  it.each(nonClearablePickers)(
+    "hides the clear button for %s selection when clearable is false",
+    (_mode, createPicker) => {
+      renderDatePicker(createPicker());
+
+      expect(
+        screen.queryByRole("button", { name: "Clear selection" }),
+      ).not.toBeInTheDocument();
+    },
+  );
 
   it("renders the selected date for single selection", () => {
     renderDatePicker(

@@ -29,6 +29,7 @@ export type RangeDatePickerProps = Extract<DayPickerProps, { mode: "range" }> &
 
 const RangeDatePicker = (props: RangeDatePickerProps) => {
   const {
+    clearable,
     name,
     onClear,
     placeholder,
@@ -155,6 +156,7 @@ const RangeDatePicker = (props: RangeDatePickerProps) => {
 
   return (
     <DatePickerPopover
+      clearable={clearable}
       hasSelection={Boolean(selected)}
       label={label}
       onClear={() => {

@@ -25,6 +25,7 @@ export type SingleDatePickerProps = Extract<
 
 const SingleDatePicker = (props: SingleDatePickerProps) => {
   const {
+    clearable,
     name,
     onClear,
     placeholder,
@@ -79,6 +80,7 @@ const SingleDatePicker = (props: SingleDatePickerProps) => {
 
   return (
     <DatePickerPopover
+      clearable={clearable}
       hasSelection={Boolean(selectedDateTime)}
       label={
         selectedDateTime

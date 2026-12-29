@@ -6,7 +6,9 @@ import { fireEvent, screen } from "@testing-library/react";
 
 jest.mock("@/components/date-picker/date-picker", () => ({
   __esModule: true,
-  default: () => <div>Date picker</div>,
+  default: (props: { clearable?: boolean }) => (
+    <div data-testid="date-picker" data-clearable={String(props.clearable)} />
+  ),
 }));
 
 const startDate = new Date(2025, 5, 10);
@@ -38,6 +40,15 @@ function renderForm(
 }
 
 describe("TripForm", () => {
+  it("disables clearing on the date picker", () => {
+    renderForm();
+
+    expect(screen.getByTestId("date-picker")).toHaveAttribute(
+      "data-clearable",
+      "false",
+    );
+  });
+
   it("passes values to the parent without frontend validation", () => {
     const values = {
       name: "   ",
