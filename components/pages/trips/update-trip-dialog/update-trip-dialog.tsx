@@ -1,5 +1,8 @@
 "use client";
 
+import TripForm, {
+  type TripFormValues,
+} from "@/components/pages/trips/trip-form/trip-form";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -10,9 +13,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import TripForm, {
-  type TripFormValues,
-} from "@/components/pages/trips/trip-form/trip-form";
 import type { trip as tripSchema } from "@/db/schema";
 import { formatDateOnly, parseDateOnly } from "@/lib/date";
 import { useTRPC } from "@/trpc/client";
@@ -20,7 +20,17 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { InferSelectModel } from "drizzle-orm";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { startTransition, useActionState, useState } from "react";
+
+type UpdateActionState = {
+  errorMessage: string | null;
+};
+
+type UpdateActionPayload = FormData | { type: "reset" };
+
+const initialActionState: UpdateActionState = {
+  errorMessage: null,
+};
 
 const getFormValues = (
   trip: InferSelectModel<typeof tripSchema>,
@@ -58,21 +68,46 @@ const UpdateTripDialog = ({
     }),
   );
 
+  const [actionState, formAction, isPending] = useActionState(
+    async (
+      previousState: UpdateActionState,
+      payload: UpdateActionPayload,
+    ): Promise<UpdateActionState> => {
+      if (!(payload instanceof FormData)) {
+        return initialActionState;
+      }
+
+      try {
+        await updateTrip.mutateAsync({
+          id: trip.id,
+          name: formValues.name,
+          from: formatDateOnly(formValues.from),
+          to: formatDateOnly(formValues.to),
+        });
+
+        return {
+          errorMessage: null,
+        };
+      } catch (error) {
+        if (!(error instanceof Error)) {
+          throw error;
+        }
+
+        return {
+          errorMessage: error.message,
+        };
+      }
+    },
+    initialActionState,
+  );
+
   const handleOpenChange = (isOpen: boolean) => {
     onOpenChange(isOpen);
     if (!isOpen) {
       updateTrip.reset();
       setFormValues(getFormValues(trip));
+      startTransition(() => formAction({ type: "reset" }));
     }
-  };
-
-  const handleSubmit = (values: TripFormValues) => {
-    updateTrip.mutate({
-      id: trip.id,
-      name: values.name,
-      from: formatDateOnly(values.from),
-      to: formatDateOnly(values.to),
-    });
   };
 
   return (
@@ -85,21 +120,21 @@ const UpdateTripDialog = ({
         <TripForm
           formValues={formValues}
           onFormValuesChange={setFormValues}
-          onSubmit={handleSubmit}
+          formAction={formAction}
           nameLabel={t("name")}
           dateRangeLabel={t("dateRange")}
         >
-          {updateTrip.isError && (
-            <p className="text-sm text-destructive">
-              {updateTrip.error.message}
+          {actionState.errorMessage && (
+            <p role="alert" className="text-sm text-destructive">
+              {actionState.errorMessage}
             </p>
           )}
           <DialogFooter>
             <DialogClose render={<Button type="button" variant="outline" />}>
               {t("cancel")}
             </DialogClose>
-            <Button type="submit" disabled={updateTrip.isPending}>
-              {updateTrip.isPending ? t("updating") : t("update")}
+            <Button type="submit" disabled={isPending}>
+              {isPending ? t("updating") : t("update")}
             </Button>
           </DialogFooter>
         </TripForm>

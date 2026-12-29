@@ -12,23 +12,39 @@ export type TripFormValues = {
   to: Date;
 };
 
-const TripForm = ({
-  formValues,
-  onFormValuesChange,
-  onSubmit,
-  nameLabel,
-  dateRangeLabel,
-  children,
-}: {
+type TripFormBaseProps = {
   formValues: TripFormValues;
   onFormValuesChange: (values: TripFormValues) => void;
-  onSubmit: (values: TripFormValues) => void;
   nameLabel: string;
   dateRangeLabel: string;
   children: ReactNode;
-}) => {
+};
+
+type TripFormProps = TripFormBaseProps &
+  (
+    | {
+        formAction: (formData: FormData) => void | Promise<void>;
+        onSubmit?: never;
+      }
+    | {
+        formAction?: never;
+        onSubmit: (values: TripFormValues) => void;
+      }
+  );
+
+const TripForm = (props: TripFormProps) => {
+  const { formValues, onFormValuesChange, nameLabel, dateRangeLabel, children } =
+    props;
+  const action = (formData: FormData) => {
+    if (props.formAction) {
+      return props.formAction(formData);
+    }
+
+    return props.onSubmit(formValues);
+  };
+
   return (
-    <Form action={() => onSubmit(formValues)}>
+    <Form action={action}>
       <FieldGroup>
         <Field>
           <FieldLabel htmlFor="name">{nameLabel}</FieldLabel>

@@ -11,10 +11,7 @@ const mockInvalidateQueries = jest.fn();
 const mockRouter = createTestRouter();
 
 let mutationState: {
-  error: Error | null;
-  isError: boolean;
-  isPending: boolean;
-  mutate: jest.Mock;
+  mutateAsync: jest.Mock;
   reset: jest.Mock;
 };
 let currentMutationOptions: { onSuccess?: () => void } = {};
@@ -23,20 +20,27 @@ jest.mock("@/components/date-picker/date-picker", () => ({
   __esModule: true,
   default: ({
     onSelect,
+    selected,
   }: {
     onSelect?: (range: { from: Date; to: Date } | undefined) => void;
+    selected?: { from?: Date; to?: Date };
   }) => (
-    <button
-      type="button"
-      onClick={() =>
-        onSelect?.({
-          from: new Date(2025, 5, 10),
-          to: new Date(2025, 5, 15),
-        })
-      }
-    >
-      Select new dates
-    </button>
+    <>
+      <output data-testid="selected-dates">
+        {selected?.from?.toDateString()} - {selected?.to?.toDateString()}
+      </output>
+      <button
+        type="button"
+        onClick={() =>
+          onSelect?.({
+            from: new Date(2025, 5, 10),
+            to: new Date(2025, 5, 15),
+          })
+        }
+      >
+        Select new dates
+      </button>
+    </>
   ),
 }));
 
@@ -85,10 +89,7 @@ describe("UpdateTripDialog", () => {
     jest.clearAllMocks();
     currentMutationOptions = {};
     mutationState = {
-      error: null,
-      isError: false,
-      isPending: false,
-      mutate: jest.fn(),
+      mutateAsync: jest.fn().mockResolvedValue(undefined),
       reset: jest.fn(),
     };
     mockMutationOptions.mockImplementation(
@@ -123,11 +124,13 @@ describe("UpdateTripDialog", () => {
       screen.getByRole("button", { name: messages.UpdateTrip.update }),
     );
 
-    expect(mutationState.mutate).toHaveBeenCalledWith({
-      id: 42,
-      name: "Updated holiday",
-      from: "2025-06-10",
-      to: "2025-06-15",
+    await waitFor(() => {
+      expect(mutationState.mutateAsync).toHaveBeenCalledWith({
+        id: 42,
+        name: "Updated holiday",
+        from: "2025-06-10",
+        to: "2025-06-15",
+      });
     });
   });
 
@@ -145,35 +148,61 @@ describe("UpdateTripDialog", () => {
     expect(updateButton).toBeEnabled();
     await user.click(updateButton);
 
-    expect(mutationState.mutate).toHaveBeenCalledWith({
-      id: 42,
-      name: "   ",
-      from: "2025-06-01",
-      to: "2025-06-08",
+    await waitFor(() => {
+      expect(mutationState.mutateAsync).toHaveBeenCalledWith({
+        id: 42,
+        name: "   ",
+        from: "2025-06-01",
+        to: "2025-06-08",
+      });
     });
   });
 
-  it("shows the mutation error", () => {
-    mutationState = {
-      ...mutationState,
-      error: new Error("Trip could not be updated"),
-      isError: true,
-    };
+  it("shows the mutation error and preserves the submitted values", async () => {
+    mutationState.mutateAsync.mockRejectedValue(
+      new Error("Trip could not be updated"),
+    );
+    const user = userEvent.setup();
     renderDialog();
 
-    expect(screen.getByText("Trip could not be updated")).toBeInTheDocument();
+    const nameInput = screen.getByRole("textbox");
+    await user.clear(nameInput);
+    await user.type(nameInput, "Updated holiday");
+    await user.click(screen.getByRole("button", { name: "Select new dates" }));
+    const selectedDates = screen.getByTestId("selected-dates").textContent;
+    await user.click(
+      screen.getByRole("button", { name: messages.UpdateTrip.update }),
+    );
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Trip could not be updated",
+    );
+    expect(nameInput).toHaveValue("Updated holiday");
+    expect(screen.getByTestId("selected-dates")).toHaveTextContent(
+      selectedDates ?? "",
+    );
   });
 
-  it("shows the pending state and disables saving", () => {
-    mutationState = {
-      ...mutationState,
-      isPending: true,
-    };
+  it("shows the pending state and disables saving", async () => {
+    let resolveMutation: (() => void) | undefined;
+    mutationState.mutateAsync.mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          resolveMutation = resolve;
+        }),
+    );
+    const user = userEvent.setup();
     renderDialog();
 
-    expect(
-      screen.getByRole("button", { name: messages.UpdateTrip.updating }),
-    ).toBeDisabled();
+    await user.click(
+      screen.getByRole("button", { name: messages.UpdateTrip.update }),
+    );
+
+    const pendingButton = await screen.findByRole("button", {
+      name: messages.UpdateTrip.updating,
+    });
+    expect(pendingButton).toBeDisabled();
+    await act(async () => resolveMutation?.());
   });
 
   it("resets the mutation and form when the dialog is cancelled", async () => {
@@ -220,11 +249,13 @@ describe("UpdateTripDialog", () => {
       screen.getByRole("button", { name: messages.UpdateTrip.update }),
     );
 
-    expect(mutationState.mutate).toHaveBeenCalledWith({
-      id: 42,
-      name: "",
-      from: "2025-06-01",
-      to: "2025-06-08",
+    await waitFor(() => {
+      expect(mutationState.mutateAsync).toHaveBeenCalledWith({
+        id: 42,
+        name: "",
+        from: "2025-06-01",
+        to: "2025-06-08",
+      });
     });
   });
 
