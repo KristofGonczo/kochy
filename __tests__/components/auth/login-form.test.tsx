@@ -90,10 +90,17 @@ describe("LoginForm", () => {
       "user@example.com",
     );
     await user.type(screen.getByLabelText("Password"), "wrong-password");
+    await user.click(screen.getByRole("checkbox", { name: "Remember me" }));
     await user.click(screen.getByRole("button", { name: "Sign in" }));
 
     expect(await screen.findByText("Invalid credentials")).toBeInTheDocument();
     expect(router.push).not.toHaveBeenCalled();
+    expect(screen.getByRole("textbox", { name: "Email" })).toHaveValue(
+      "user@example.com",
+    );
+    expect(
+      screen.getByRole("checkbox", { name: "Remember me" }),
+    ).toBeChecked();
   });
 
   it("shows the translated fallback for a non-Error rejection", async () => {

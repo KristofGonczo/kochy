@@ -14,39 +14,38 @@ import { authClient } from "@/lib/auth-client";
 import { useTranslations } from "next-intl";
 import Form from "next/form";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useActionState, useState } from "react";
 
 export function LoginForm() {
   const router = useRouter();
   const t = useTranslations("Login");
 
-  const [error, setError] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [email, setEmail] = useState("");
+  const [rememberMe, setRememberMe] = useState(false);
 
-  async function handleSubmit(formData: FormData) {
-    try {
-      setError(null);
-      setIsSubmitting(true);
+  const [error, formAction, isPending] = useActionState(
+    async (_previousError: string | null, formData: FormData) => {
+      try {
+        const result = await authClient.signIn.email({
+          email: String(formData.get("email")),
+          password: String(formData.get("password")),
+          rememberMe: formData.get("rememberMe") === "on",
+          callbackURL: "/",
+        });
 
-      const result = await authClient.signIn.email({
-        email: String(formData.get("email")),
-        password: String(formData.get("password")),
-        rememberMe: formData.get("rememberMe") === "on",
-        callbackURL: "/",
-      });
+        if (result.error) throw new Error(result.error.message);
 
-      if (result.error) throw new Error(result.error.message);
-
-      router.push("/");
-    } catch (error) {
-      setError(error instanceof Error ? error.message : t("error"));
-    } finally {
-      setIsSubmitting(false);
-    }
-  }
+        router.push("/");
+        return null;
+      } catch (error) {
+        return error instanceof Error ? error.message : t("error");
+      }
+    },
+    null,
+  );
 
   return (
-    <Form action={handleSubmit}>
+    <Form action={formAction}>
       <FieldGroup>
         <Field>
           <FieldLabel htmlFor="email">{t("email")}</FieldLabel>
@@ -56,6 +55,8 @@ export function LoginForm() {
             id="email"
             name="email"
             type="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
           />
         </Field>
         <Field>
@@ -69,14 +70,19 @@ export function LoginForm() {
           />
         </Field>
         <Field orientation="horizontal">
-          <Checkbox id="remember-me" name="rememberMe" />
+          <Checkbox
+            checked={rememberMe}
+            id="remember-me"
+            name="rememberMe"
+            onCheckedChange={(checked) => setRememberMe(checked === true)}
+          />
           <Label htmlFor="remember-me" className="text-muted-foreground">
             {t("rememberMe")}
           </Label>
         </Field>
         <Field>
-          <Button disabled={isSubmitting} type="submit">
-            {isSubmitting ? t("signingIn") : t("signIn")}
+          <Button disabled={isPending} type="submit">
+            {isPending ? t("signingIn") : t("signIn")}
           </Button>
           {error && (
             <FieldDescription className="text-destructive">
