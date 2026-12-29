@@ -19,6 +19,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Always import `Form` from `next/form` and use it instead of a native `<form>` element.
 - Always use React's `useActionState` for form submissions. Pass its returned `formAction` to `Form`'s `action` prop, and use its state and pending flag for submission results and pending UI.
 - When a form action fails, preserve the submitted values; do not reset the form.
+- To preserve values with `useActionState`, return the submitted non-sensitive values in the action state along with an incremented `submissionCount`, then key the `Form` by that count and initialize fields from the returned values. Do not retain sensitive fields such as passwords unless the user explicitly requires it.
 
 ## API Endpoints
 
