@@ -101,7 +101,9 @@ const NewTripDialog = ({ triggerLabel }: { triggerLabel?: string }) => {
       onOpenChange={(isOpen) => {
         setOpen(isOpen);
         createTrip.reset();
-        startTransition(() => formAction({ type: "reset" }));
+        if (!isOpen) {
+          startTransition(() => formAction({ type: "reset" }));
+        }
       }}
     >
       <DialogTrigger
