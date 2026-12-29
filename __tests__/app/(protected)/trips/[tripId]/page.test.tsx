@@ -186,4 +186,47 @@ describe("Trip details page", () => {
 
     expect(notFoundMock).not.toHaveBeenCalled();
   });
+
+  it("renders one day and empty states for a same-day trip", async () => {
+    getTripMock.mockResolvedValue({
+      id: 42,
+      ownerId: "user-1",
+      name: "A single day",
+      startDate: "2026-05-10",
+      endDate: "2026-05-10",
+      createdAt: new Date("2026-01-01"),
+      updatedAt: new Date("2026-01-01"),
+    });
+
+    renderWithProviders(
+      await Page({ params: Promise.resolve({ tripId: "42" }) }),
+    );
+
+    expect(
+      screen.getByText("No general details have been added to this trip yet."),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("No itinerary items have been added for this day yet."),
+    ).toBeInTheDocument();
+    expect(
+      screen.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent),
+    ).toEqual(["General details", "Sunday, May 10"]);
+  });
+
+  it("rethrows an error when trip details cannot be loaded", async () => {
+    getTripMock.mockResolvedValue({
+      id: 42,
+      ownerId: "user-1",
+      name: "Lisbon",
+      startDate: "2026-05-10",
+      endDate: "2026-05-15",
+      createdAt: new Date("2026-01-01"),
+      updatedAt: new Date("2026-01-01"),
+    });
+    listTripDetailsMock.mockRejectedValue(new Error("Details unavailable"));
+
+    await expect(
+      Page({ params: Promise.resolve({ tripId: "42" }) }),
+    ).rejects.toThrow("Details unavailable");
+  });
 });
