@@ -151,7 +151,9 @@ describe("Trip details page", () => {
     const tuesdayCollapseTrigger = tuesdayAddButton?.nextElementSibling;
     expect(tuesdayCollapseTrigger).toHaveAttribute("aria-expanded", "true");
     expect(tuesdayCollapseTrigger).toHaveClass("aria-expanded:bg-transparent");
-    await user.click(tuesdayAddButton!);
+    await user.click(tuesdayCollapseTrigger!);
+    expect(tuesdayCollapseTrigger).toHaveAttribute("aria-expanded", "false");
+    await user.click(tuesdayCollapseTrigger!);
     expect(tuesdayCollapseTrigger).toHaveAttribute("aria-expanded", "true");
 
     expect(
