@@ -11,10 +11,7 @@ const mockInvalidateQueries = jest.fn();
 const mockRouter = createTestRouter();
 
 let mutationState: {
-  error: Error | null;
-  isError: boolean;
-  isPending: boolean;
-  mutate: jest.Mock;
+  mutateAsync: jest.Mock;
   reset: jest.Mock;
 };
 let currentMutationOptions: { onSuccess?: () => void } = {};
@@ -23,20 +20,27 @@ jest.mock("@/components/date-picker/date-picker", () => ({
   __esModule: true,
   default: ({
     onSelect,
+    selected,
   }: {
     onSelect?: (range: { from: Date; to: Date }) => void;
+    selected?: { from?: Date; to?: Date };
   }) => (
-    <button
-      type="button"
-      onClick={() =>
-        onSelect?.({
-          from: new Date(2025, 5, 10),
-          to: new Date(2025, 5, 15),
-        })
-      }
-    >
-      Select dates
-    </button>
+    <>
+      <output data-testid="selected-dates">
+        {selected?.from?.toDateString()} - {selected?.to?.toDateString()}
+      </output>
+      <button
+        type="button"
+        onClick={() =>
+          onSelect?.({
+            from: new Date(2025, 5, 10),
+            to: new Date(2025, 5, 15),
+          })
+        }
+      >
+        Select dates
+      </button>
+    </>
   ),
 }));
 
@@ -68,10 +72,7 @@ describe("NewTripDialog", () => {
     jest.clearAllMocks();
     currentMutationOptions = {};
     mutationState = {
-      error: null,
-      isError: false,
-      isPending: false,
-      mutate: jest.fn(),
+      mutateAsync: jest.fn().mockResolvedValue(undefined),
       reset: jest.fn(),
     };
     mockMutationOptions.mockImplementation(
@@ -109,25 +110,61 @@ describe("NewTripDialog", () => {
       screen.getByRole("button", { name: messages.NewTrip.create }),
     );
 
-    expect(mutationState.mutate).toHaveBeenCalledWith({
-      name: "Summer holiday",
-      from: "2025-06-10",
-      to: "2025-06-15",
+    await waitFor(() => {
+      expect(mutationState.mutateAsync).toHaveBeenCalledWith({
+        name: "Summer holiday",
+        from: "2025-06-10",
+        to: "2025-06-15",
+      });
     });
   });
 
-  it("shows the mutation error", async () => {
-    mutationState = {
-      ...mutationState,
-      error: new Error("Trip could not be created"),
-      isError: true,
-    };
+  it("shows the mutation error and preserves the submitted values", async () => {
+    mutationState.mutateAsync.mockRejectedValue(
+      new Error("Trip could not be created"),
+    );
     const user = userEvent.setup();
     renderWithProviders(<NewTripDialog />, mockRouter);
 
     await user.click(screen.getByRole("button", { name: messages.NewTrip.open }));
+    const nameInput = screen.getByRole("textbox");
+    await user.type(nameInput, "Summer holiday");
+    await user.click(screen.getByRole("button", { name: "Select dates" }));
+    const selectedDates = screen.getByTestId("selected-dates").textContent;
+    await user.click(
+      screen.getByRole("button", { name: messages.NewTrip.create }),
+    );
 
-    expect(screen.getByText("Trip could not be created")).toBeInTheDocument();
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Trip could not be created",
+    );
+    expect(nameInput).toHaveValue("Summer holiday");
+    expect(screen.getByTestId("selected-dates")).toHaveTextContent(
+      selectedDates ?? "",
+    );
+  });
+
+  it("shows the pending state and disables creation", async () => {
+    let resolveMutation: (() => void) | undefined;
+    mutationState.mutateAsync.mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          resolveMutation = resolve;
+        }),
+    );
+    const user = userEvent.setup();
+    renderWithProviders(<NewTripDialog />, mockRouter);
+
+    await user.click(screen.getByRole("button", { name: messages.NewTrip.open }));
+    await user.click(
+      screen.getByRole("button", { name: messages.NewTrip.create }),
+    );
+
+    const pendingButton = await screen.findByRole("button", {
+      name: messages.NewTrip.creating,
+    });
+    expect(pendingButton).toBeDisabled();
+    await act(async () => resolveMutation?.());
   });
 
   it("refreshes the trip list and closes after a successful creation", async () => {
@@ -175,8 +212,10 @@ describe("NewTripDialog", () => {
       screen.getByRole("button", { name: messages.NewTrip.create }),
     );
 
-    expect(mutationState.mutate).toHaveBeenCalledWith(
-      expect.objectContaining({ name: "" }),
-    );
+    await waitFor(() => {
+      expect(mutationState.mutateAsync).toHaveBeenCalledWith(
+        expect.objectContaining({ name: "" }),
+      );
+    });
   });
 });

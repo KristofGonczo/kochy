@@ -1,5 +1,8 @@
 "use client";
 
+import TripForm, {
+  type TripFormValues,
+} from "@/components/pages/trips/trip-form/trip-form";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -11,16 +14,29 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import TripForm, {
-  type TripFormValues,
-} from "@/components/pages/trips/trip-form/trip-form";
 import { formatDateOnly } from "@/lib/date";
 import { useTRPC } from "@/trpc/client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { startTransition, useActionState, useState } from "react";
+
+type CreateActionState = {
+  errorMessage: string | null;
+};
+
+type CreateActionPayload = FormData | { type: "reset" };
+
+const initialActionState: CreateActionState = {
+  errorMessage: null,
+};
+
+const getInitialFormValues = (): TripFormValues => ({
+  name: "",
+  from: new Date(),
+  to: new Date(),
+});
 
 const NewTripDialog = ({ triggerLabel }: { triggerLabel?: string }) => {
   const t = useTranslations("NewTrip");
@@ -28,11 +44,8 @@ const NewTripDialog = ({ triggerLabel }: { triggerLabel?: string }) => {
   const queryClient = useQueryClient();
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [formValues, setFormValues] = useState<TripFormValues>({
-    name: "",
-    from: new Date(),
-    to: new Date(),
-  });
+  const [formValues, setFormValues] =
+    useState<TripFormValues>(getInitialFormValues);
 
   const createTrip = useMutation(
     trpc.trips.create.mutationOptions({
@@ -46,25 +59,44 @@ const NewTripDialog = ({ triggerLabel }: { triggerLabel?: string }) => {
     }),
   );
 
-  const handleSubmit = (values: TripFormValues) => {
-    createTrip.mutate({
-      name: values.name,
-      from: formatDateOnly(values.from),
-      to: formatDateOnly(values.to),
-    });
-  };
+  const [actionState, formAction, isPending] = useActionState(
+    async (
+      _previousState: CreateActionState,
+      payload: CreateActionPayload,
+    ): Promise<CreateActionState> => {
+      if (!(payload instanceof FormData)) {
+        return initialActionState;
+      }
+
+      try {
+        await createTrip.mutateAsync({
+          name: formValues.name,
+          from: formatDateOnly(formValues.from),
+          to: formatDateOnly(formValues.to),
+        });
+
+        return initialActionState;
+      } catch (error) {
+        if (!(error instanceof Error)) {
+          throw error;
+        }
+
+        return {
+          errorMessage: error.message,
+        };
+      }
+    },
+    initialActionState,
+  );
 
   return (
     <Dialog
       open={open}
-      onOpenChange={(open) => {
-        setOpen(open);
+      onOpenChange={(isOpen) => {
+        setOpen(isOpen);
         createTrip.reset();
-        setFormValues({
-          name: "",
-          from: new Date(),
-          to: new Date(),
-        });
+        setFormValues(getInitialFormValues());
+        startTransition(() => formAction({ type: "reset" }));
       }}
     >
       <DialogTrigger
@@ -86,21 +118,21 @@ const NewTripDialog = ({ triggerLabel }: { triggerLabel?: string }) => {
         <TripForm
           formValues={formValues}
           onFormValuesChange={setFormValues}
-          onSubmit={handleSubmit}
+          formAction={formAction}
           nameLabel={t("name")}
           dateRangeLabel={t("dateRange")}
         >
-          {createTrip.isError && (
-            <p className="text-sm text-destructive">
-              {createTrip.error.message}
+          {actionState.errorMessage && (
+            <p role="alert" className="text-sm text-destructive">
+              {actionState.errorMessage}
             </p>
           )}
           <DialogFooter>
             <DialogClose render={<Button type="button" variant="outline" />}>
               {t("cancel")}
             </DialogClose>
-            <Button type="submit" disabled={createTrip.isPending}>
-              {createTrip.isPending ? t("creating") : t("create")}
+            <Button type="submit" disabled={isPending}>
+              {isPending ? t("creating") : t("create")}
             </Button>
           </DialogFooter>
         </TripForm>
