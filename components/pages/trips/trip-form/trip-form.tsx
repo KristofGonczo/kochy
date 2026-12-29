@@ -3,6 +3,7 @@
 import DatePicker from "@/components/date-picker/date-picker";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { parseDateOnly } from "@/lib/date";
 import Form from "next/form";
 import type { ReactNode } from "react";
 
@@ -12,9 +13,27 @@ export type TripFormValues = {
   to: Date;
 };
 
+export const getTripFormValues = (
+  formData: FormData,
+  fallback: TripFormValues,
+): TripFormValues => {
+  const getFormValue = (name: string) => {
+    const value = formData.get(name);
+    return typeof value === "string" ? value : "";
+  };
+  const from = getFormValue("dateFrom");
+  const to = getFormValue("dateTo");
+
+  return {
+    name: getFormValue("name"),
+    from: from ? parseDateOnly(from) : fallback.from,
+    to: to ? parseDateOnly(to) : fallback.to,
+  };
+};
+
 type TripFormBaseProps = {
   formValues: TripFormValues;
-  onFormValuesChange: (values: TripFormValues) => void;
+  formKey: number | string;
   nameLabel: string;
   dateRangeLabel: string;
   children: ReactNode;
@@ -33,31 +52,30 @@ type TripFormProps = TripFormBaseProps &
   );
 
 const TripForm = (props: TripFormProps) => {
-  const { formValues, onFormValuesChange, nameLabel, dateRangeLabel, children } =
-    props;
+  const {
+    formValues,
+    formKey,
+    nameLabel,
+    dateRangeLabel,
+    children,
+  } = props;
   const action = (formData: FormData) => {
     if (props.formAction) {
       return props.formAction(formData);
     }
 
-    return props.onSubmit(formValues);
+    return props.onSubmit(getTripFormValues(formData, formValues));
   };
 
   return (
-    <Form action={action}>
+    <Form key={formKey} action={action}>
       <FieldGroup>
         <Field>
           <FieldLabel htmlFor="name">{nameLabel}</FieldLabel>
           <Input
             id="name"
             name="name"
-            value={formValues.name}
-            onChange={(event) =>
-              onFormValuesChange({
-                ...formValues,
-                name: event.target.value,
-              })
-            }
+            defaultValue={formValues.name}
           />
         </Field>
         <Field>
@@ -65,14 +83,8 @@ const TripForm = (props: TripFormProps) => {
           <DatePicker
             mode="range"
             clearable={false}
-            selected={{ from: formValues.from, to: formValues.to }}
-            onSelect={(range) => {
-              onFormValuesChange({
-                ...formValues,
-                from: range?.from ?? new Date(),
-                to: range?.to ?? new Date(),
-              });
-            }}
+            defaultValue={{ from: formValues.from, to: formValues.to }}
+            name="date"
           />
         </Field>
         {children}

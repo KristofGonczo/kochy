@@ -1,6 +1,7 @@
 "use client";
 
 import TripForm, {
+  getTripFormValues,
   type TripFormValues,
 } from "@/components/pages/trips/trip-form/trip-form";
 import { Button } from "@/components/ui/button";
@@ -24,12 +25,16 @@ import { startTransition, useActionState, useState } from "react";
 
 type CreateActionState = {
   errorMessage: string | null;
+  values: TripFormValues | null;
+  submissionCount: number;
 };
 
 type CreateActionPayload = FormData | { type: "reset" };
 
 const initialActionState: CreateActionState = {
   errorMessage: null,
+  values: null,
+  submissionCount: 0,
 };
 
 const getInitialFormValues = (): TripFormValues => ({
@@ -44,8 +49,6 @@ const NewTripDialog = ({ triggerLabel }: { triggerLabel?: string }) => {
   const queryClient = useQueryClient();
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [formValues, setFormValues] =
-    useState<TripFormValues>(getInitialFormValues);
 
   const createTrip = useMutation(
     trpc.trips.create.mutationOptions({
@@ -61,21 +64,31 @@ const NewTripDialog = ({ triggerLabel }: { triggerLabel?: string }) => {
 
   const [actionState, formAction, isPending] = useActionState(
     async (
-      _previousState: CreateActionState,
+      previousState: CreateActionState,
       payload: CreateActionPayload,
     ): Promise<CreateActionState> => {
       if (!(payload instanceof FormData)) {
-        return initialActionState;
+        return {
+          errorMessage: null,
+          values: null,
+          submissionCount: previousState.submissionCount + 1,
+        };
       }
+
+      const values = getTripFormValues(payload, getInitialFormValues());
 
       try {
         await createTrip.mutateAsync({
-          name: formValues.name,
-          from: formatDateOnly(formValues.from),
-          to: formatDateOnly(formValues.to),
+          name: values.name,
+          from: formatDateOnly(values.from),
+          to: formatDateOnly(values.to),
         });
 
-        return initialActionState;
+        return {
+          errorMessage: null,
+          values: null,
+          submissionCount: previousState.submissionCount + 1,
+        };
       } catch (error) {
         if (!(error instanceof Error)) {
           throw error;
@@ -83,6 +96,8 @@ const NewTripDialog = ({ triggerLabel }: { triggerLabel?: string }) => {
 
         return {
           errorMessage: error.message,
+          values,
+          submissionCount: previousState.submissionCount + 1,
         };
       }
     },
@@ -95,7 +110,6 @@ const NewTripDialog = ({ triggerLabel }: { triggerLabel?: string }) => {
       onOpenChange={(isOpen) => {
         setOpen(isOpen);
         createTrip.reset();
-        setFormValues(getInitialFormValues());
         startTransition(() => formAction({ type: "reset" }));
       }}
     >
@@ -116,8 +130,8 @@ const NewTripDialog = ({ triggerLabel }: { triggerLabel?: string }) => {
           <DialogDescription>{t("description")}</DialogDescription>
         </DialogHeader>
         <TripForm
-          formValues={formValues}
-          onFormValuesChange={setFormValues}
+          formKey={actionState.submissionCount}
+          formValues={actionState.values ?? getInitialFormValues()}
           formAction={formAction}
           nameLabel={t("name")}
           dateRangeLabel={t("dateRange")}

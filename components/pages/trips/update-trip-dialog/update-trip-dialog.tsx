@@ -1,6 +1,7 @@
 "use client";
 
 import TripForm, {
+  getTripFormValues,
   type TripFormValues,
 } from "@/components/pages/trips/trip-form/trip-form";
 import { Button } from "@/components/ui/button";
@@ -20,16 +21,20 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { InferSelectModel } from "drizzle-orm";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { startTransition, useActionState, useState } from "react";
+import { startTransition, useActionState } from "react";
 
 type UpdateActionState = {
   errorMessage: string | null;
+  values: TripFormValues | null;
+  submissionCount: number;
 };
 
 type UpdateActionPayload = FormData | { type: "reset" };
 
 const initialActionState: UpdateActionState = {
   errorMessage: null,
+  values: null,
+  submissionCount: 0,
 };
 
 const getFormValues = (
@@ -53,7 +58,6 @@ const UpdateTripDialog = ({
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const router = useRouter();
-  const [formValues, setFormValues] = useState(() => getFormValues(trip));
 
   const updateTrip = useMutation(
     trpc.trips.update.mutationOptions({
@@ -74,19 +78,27 @@ const UpdateTripDialog = ({
       payload: UpdateActionPayload,
     ): Promise<UpdateActionState> => {
       if (!(payload instanceof FormData)) {
-        return initialActionState;
+        return {
+          errorMessage: null,
+          values: null,
+          submissionCount: previousState.submissionCount + 1,
+        };
       }
+
+      const values = getTripFormValues(payload, getFormValues(trip));
 
       try {
         await updateTrip.mutateAsync({
           id: trip.id,
-          name: formValues.name,
-          from: formatDateOnly(formValues.from),
-          to: formatDateOnly(formValues.to),
+          name: values.name,
+          from: formatDateOnly(values.from),
+          to: formatDateOnly(values.to),
         });
 
         return {
           errorMessage: null,
+          values: null,
+          submissionCount: previousState.submissionCount + 1,
         };
       } catch (error) {
         if (!(error instanceof Error)) {
@@ -95,6 +107,8 @@ const UpdateTripDialog = ({
 
         return {
           errorMessage: error.message,
+          values,
+          submissionCount: previousState.submissionCount + 1,
         };
       }
     },
@@ -105,7 +119,6 @@ const UpdateTripDialog = ({
     onOpenChange(isOpen);
     if (!isOpen) {
       updateTrip.reset();
-      setFormValues(getFormValues(trip));
       startTransition(() => formAction({ type: "reset" }));
     }
   };
@@ -118,8 +131,8 @@ const UpdateTripDialog = ({
           <DialogDescription>{t("description")}</DialogDescription>
         </DialogHeader>
         <TripForm
-          formValues={formValues}
-          onFormValuesChange={setFormValues}
+          formKey={actionState.submissionCount}
+          formValues={actionState.values ?? getFormValues(trip)}
           formAction={formAction}
           nameLabel={t("name")}
           dateRangeLabel={t("dateRange")}

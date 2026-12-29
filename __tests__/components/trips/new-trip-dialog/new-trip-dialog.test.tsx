@@ -16,33 +16,59 @@ let mutationState: {
 };
 let currentMutationOptions: { onSuccess?: () => void } = {};
 
-jest.mock("@/components/date-picker/date-picker", () => ({
-  __esModule: true,
-  default: ({
-    onSelect,
-    selected,
+jest.mock("@/components/date-picker/date-picker", () => {
+  const { useState } = jest.requireActual<typeof import("react")>("react");
+  const formatDate = (date: Date | undefined) =>
+    date
+      ? `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`
+      : "";
+
+  function MockDatePicker({
+    defaultValue,
+    name,
   }: {
-    onSelect?: (range: { from: Date; to: Date }) => void;
-    selected?: { from?: Date; to?: Date };
-  }) => (
-    <>
-      <output data-testid="selected-dates">
-        {selected?.from?.toDateString()} - {selected?.to?.toDateString()}
-      </output>
-      <button
-        type="button"
-        onClick={() =>
-          onSelect?.({
-            from: new Date(2025, 5, 10),
-            to: new Date(2025, 5, 15),
-          })
-        }
-      >
-        Select dates
-      </button>
-    </>
-  ),
-}));
+    defaultValue?: { from?: Date; to?: Date };
+    name?: string;
+  }) {
+    const [selected, setSelected] = useState(defaultValue);
+
+    return (
+      <>
+        <output data-testid="selected-dates">
+          {selected?.from?.toDateString()} - {selected?.to?.toDateString()}
+        </output>
+        <input
+          type="hidden"
+          name={`${name}From`}
+          value={formatDate(selected?.from)}
+          readOnly
+        />
+        <input
+          type="hidden"
+          name={`${name}To`}
+          value={formatDate(selected?.to)}
+          readOnly
+        />
+        <button
+          type="button"
+          onClick={() =>
+            setSelected({
+              from: new Date(2025, 5, 10),
+              to: new Date(2025, 5, 15),
+            })
+          }
+        >
+          Select dates
+        </button>
+      </>
+    );
+  }
+
+  return {
+    __esModule: true,
+    default: MockDatePicker,
+  };
+});
 
 jest.mock("@/trpc/client", () => ({
   useTRPC: () => ({
@@ -138,7 +164,7 @@ describe("NewTripDialog", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Trip could not be created",
     );
-    expect(nameInput).toHaveValue("Summer holiday");
+    expect(screen.getByRole("textbox")).toHaveValue("Summer holiday");
     expect(screen.getByTestId("selected-dates")).toHaveTextContent(
       selectedDates ?? "",
     );
