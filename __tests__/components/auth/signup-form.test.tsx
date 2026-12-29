@@ -148,6 +148,41 @@ describe("SignupForm", () => {
     expect(screen.getByLabelText("Confirm Password")).toHaveValue("");
   });
 
+  it("shows a translated fallback when the authentication error has no message", async () => {
+    const user = userEvent.setup();
+    const router = createTestRouter();
+    (authClient.signUp.email as jest.Mock).mockResolvedValue({
+      data: null,
+      error: {},
+    });
+    renderWithProviders(<SignupForm />, router);
+
+    await user.type(
+      screen.getByRole("textbox", { name: "Display Name" }),
+      "Test User",
+    );
+    await user.type(
+      screen.getByRole("textbox", { name: "Email" }),
+      "user@example.com",
+    );
+    await user.type(screen.getByLabelText("Password"), "password123");
+    await user.type(screen.getByLabelText("Confirm Password"), "password123");
+    await user.click(screen.getByRole("button", { name: "Sign up" }));
+
+    expect(
+      await screen.findByText("Unable to sign up. Please try again."),
+    ).toBeInTheDocument();
+    expect(router.push).not.toHaveBeenCalled();
+    expect(screen.getByRole("textbox", { name: "Display Name" })).toHaveValue(
+      "Test User",
+    );
+    expect(screen.getByRole("textbox", { name: "Email" })).toHaveValue(
+      "user@example.com",
+    );
+    expect(screen.getByLabelText("Password")).toHaveValue("");
+    expect(screen.getByLabelText("Confirm Password")).toHaveValue("");
+  });
+
   it("shows the translated fallback for a non-Error rejection", async () => {
     const user = userEvent.setup();
     (authClient.signUp.email as jest.Mock).mockRejectedValue("network failure");
