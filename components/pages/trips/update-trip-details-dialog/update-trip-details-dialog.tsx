@@ -12,7 +12,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { getFormValue, type ActionState } from "@/lib/forms";
+import {
+  getFormValue,
+  getInitialActionState,
+  type ActionState,
+} from "@/lib/forms";
 import { useTRPC } from "@/trpc/client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
@@ -28,11 +32,7 @@ type SubmittedValues = {
 
 type UpdateActionPayload = FormData | { type: "reset" };
 
-const initialActionState: ActionState<SubmittedValues> = {
-  errorMessage: null,
-  values: null,
-  submissionCount: 0,
-};
+const initialActionState = getInitialActionState<SubmittedValues>();
 
 const getDetailText = (detail: TripDetail) =>
   typeof detail.data === "object" &&

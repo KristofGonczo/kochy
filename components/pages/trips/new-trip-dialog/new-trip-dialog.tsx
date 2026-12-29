@@ -16,7 +16,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { formatDateOnly } from "@/lib/date";
-import type { ActionState } from "@/lib/forms";
+import { getInitialActionState, type ActionState } from "@/lib/forms";
 import { useTRPC } from "@/trpc/client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
@@ -26,11 +26,7 @@ import { startTransition, useActionState, useState } from "react";
 
 type CreateActionPayload = FormData | { type: "reset" };
 
-const initialActionState: ActionState<TripFormValues> = {
-  errorMessage: null,
-  values: null,
-  submissionCount: 0,
-};
+const initialActionState = getInitialActionState<TripFormValues>();
 
 const getInitialFormValues = (): TripFormValues => ({
   name: "",

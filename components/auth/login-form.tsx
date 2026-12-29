@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { authClient } from "@/lib/auth-client";
 import {
   getFormBooleanValue,
+  getInitialActionState,
   getFormValue,
   type ActionState,
 } from "@/lib/forms";
@@ -26,11 +27,7 @@ type SubmittedValues = {
   rememberMe: boolean;
 };
 
-const initialActionState: ActionState<SubmittedValues> = {
-  errorMessage: null,
-  values: null,
-  submissionCount: 0,
-};
+const initialActionState = getInitialActionState<SubmittedValues>();
 
 export function LoginForm() {
   const router = useRouter();

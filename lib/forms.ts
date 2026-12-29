@@ -4,6 +4,12 @@ export type ActionState<TValues> = {
   submissionCount: number;
 };
 
+export const getInitialActionState = <TValues>(): ActionState<TValues> => ({
+  errorMessage: null,
+  values: null,
+  submissionCount: 0,
+});
+
 export const getFormValue = (formData: FormData, name: string): string => {
   const value = formData.get(name);
   return typeof value === "string" ? value : "";

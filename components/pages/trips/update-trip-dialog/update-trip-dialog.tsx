@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/dialog";
 import type { trip as tripSchema } from "@/db/schema";
 import { formatDateOnly, parseDateOnly } from "@/lib/date";
-import type { ActionState } from "@/lib/forms";
+import { getInitialActionState, type ActionState } from "@/lib/forms";
 import { useTRPC } from "@/trpc/client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { InferSelectModel } from "drizzle-orm";
@@ -26,11 +26,7 @@ import { startTransition, useActionState } from "react";
 
 type UpdateActionPayload = FormData | { type: "reset" };
 
-const initialActionState: ActionState<TripFormValues> = {
-  errorMessage: null,
-  values: null,
-  submissionCount: 0,
-};
+const initialActionState = getInitialActionState<TripFormValues>();
 
 const getFormValues = (
   trip: InferSelectModel<typeof tripSchema>,

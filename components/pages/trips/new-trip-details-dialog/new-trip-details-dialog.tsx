@@ -13,7 +13,11 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { tripDetailType } from "@/db/schema";
-import { getFormValue, type ActionState } from "@/lib/forms";
+import {
+  getFormValue,
+  getInitialActionState,
+  type ActionState,
+} from "@/lib/forms";
 import { useTRPC } from "@/trpc/client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -39,11 +43,7 @@ type SubmittedValues = {
 
 type CreateActionPayload = FormData | { type: "reset" };
 
-const initialActionState: ActionState<SubmittedValues> = {
-  errorMessage: null,
-  values: null,
-  submissionCount: 0,
-};
+const initialActionState = getInitialActionState<SubmittedValues>();
 
 const detailTypes = [
   { value: "NOTE", label: "note", icon: NotebookText },
