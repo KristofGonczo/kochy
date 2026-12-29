@@ -14,38 +14,70 @@ import { authClient } from "@/lib/auth-client";
 import { useTranslations } from "next-intl";
 import Form from "next/form";
 import { useRouter } from "next/navigation";
-import { useActionState, useState } from "react";
+import { useActionState } from "react";
+
+type SubmittedValues = {
+  email: string;
+  rememberMe: boolean;
+};
+
+type LoginActionState = {
+  errorMessage: string | null;
+  values: SubmittedValues | null;
+  submissionCount: number;
+};
+
+const initialActionState: LoginActionState = {
+  errorMessage: null,
+  values: null,
+  submissionCount: 0,
+};
+
+const getFormValue = (formData: FormData, name: string) => {
+  const value = formData.get(name);
+  return typeof value === "string" ? value : "";
+};
 
 export function LoginForm() {
   const router = useRouter();
   const t = useTranslations("Login");
 
-  const [email, setEmail] = useState("");
-  const [rememberMe, setRememberMe] = useState(false);
+  const [actionState, formAction, isPending] = useActionState(
+    async (previousState: LoginActionState, formData: FormData) => {
+      const values = {
+        email: getFormValue(formData, "email"),
+        rememberMe: formData.get("rememberMe") === "on",
+      };
 
-  const [error, formAction, isPending] = useActionState(
-    async (_previousError: string | null, formData: FormData) => {
       try {
         const result = await authClient.signIn.email({
-          email: String(formData.get("email")),
-          password: String(formData.get("password")),
-          rememberMe: formData.get("rememberMe") === "on",
+          email: values.email,
+          password: getFormValue(formData, "password"),
+          rememberMe: values.rememberMe,
           callbackURL: "/",
         });
 
         if (result.error) throw new Error(result.error.message);
 
         router.push("/");
-        return null;
+        return {
+          errorMessage: null,
+          values: null,
+          submissionCount: previousState.submissionCount + 1,
+        };
       } catch (error) {
-        return error instanceof Error ? error.message : t("error");
+        return {
+          errorMessage: error instanceof Error ? error.message : t("error"),
+          values,
+          submissionCount: previousState.submissionCount + 1,
+        };
       }
     },
-    null,
+    initialActionState,
   );
 
   return (
-    <Form action={formAction}>
+    <Form action={formAction} key={actionState.submissionCount}>
       <FieldGroup>
         <Field>
           <FieldLabel htmlFor="email">{t("email")}</FieldLabel>
@@ -55,8 +87,7 @@ export function LoginForm() {
             id="email"
             name="email"
             type="email"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
+            defaultValue={actionState.values?.email ?? ""}
           />
         </Field>
         <Field>
@@ -71,10 +102,9 @@ export function LoginForm() {
         </Field>
         <Field orientation="horizontal">
           <Checkbox
-            checked={rememberMe}
+            defaultChecked={actionState.values?.rememberMe ?? false}
             id="remember-me"
             name="rememberMe"
-            onCheckedChange={(checked) => setRememberMe(checked === true)}
           />
           <Label htmlFor="remember-me" className="text-muted-foreground">
             {t("rememberMe")}
@@ -84,9 +114,9 @@ export function LoginForm() {
           <Button disabled={isPending} type="submit">
             {isPending ? t("signingIn") : t("signIn")}
           </Button>
-          {error && (
+          {actionState.errorMessage && (
             <FieldDescription className="text-destructive">
-              {error}
+              {actionState.errorMessage}
             </FieldDescription>
           )}
         </Field>
