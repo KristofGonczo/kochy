@@ -5,47 +5,79 @@ import { authClient } from "@/lib/auth-client";
 import { useTranslations } from "next-intl";
 import Form from "next/form";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useActionState } from "react";
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "../ui/field";
 import { Input } from "../ui/input";
+
+type SignupActionState = {
+  errorMessage: string | null;
+  values: {
+    name: string;
+    email: string;
+  } | null;
+  submissionCount: number;
+};
+
+const initialActionState: SignupActionState = {
+  errorMessage: null,
+  values: null,
+  submissionCount: 0,
+};
+
+const getFormValue = (formData: FormData, name: string) => {
+  const value = formData.get(name);
+  return typeof value === "string" ? value : "";
+};
 
 export function SignupForm() {
   const router = useRouter();
   const t = useTranslations("SignUp");
 
-  const [error, setError] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [actionState, formAction, isPending] = useActionState(
+    async (
+      previousState: SignupActionState,
+      formData: FormData,
+    ): Promise<SignupActionState> => {
+      const values = {
+        name: getFormValue(formData, "name"),
+        email: getFormValue(formData, "email"),
+      };
 
-  async function handleSubmit(formData: FormData) {
-    try {
-      setError(null);
-      setIsSubmitting(true);
+      try {
+        const password = getFormValue(formData, "password");
+        const confirmPassword = getFormValue(formData, "confirmPassword");
+        if (password !== confirmPassword)
+          throw new Error(t("passwordsDoNotMatch"));
 
-      const password = String(formData.get("password"));
-      const confirmPassword = String(formData.get("confirmPassword"));
-      if (password !== confirmPassword)
-        throw new Error(t("passwordsDoNotMatch"));
+        const result = await authClient.signUp.email({
+          name: values.name,
+          email: values.email,
+          password,
+          callbackURL: "/",
+        });
 
-      const result = await authClient.signUp.email({
-        name: String(formData.get("name")),
-        email: String(formData.get("email")),
-        password,
-        callbackURL: "/",
-      });
+        if (result.error) throw new Error(result.error.message ?? t("error"));
 
-      if (result.error) throw new Error(result.error.message ?? t("error"));
-
-      router.push("/");
-      router.refresh();
-    } catch (error) {
-      setError(error instanceof Error ? error.message : t("error"));
-    } finally {
-      setIsSubmitting(false);
-    }
-  }
+        router.push("/");
+        router.refresh();
+        return {
+          errorMessage: null,
+          values: null,
+          submissionCount: previousState.submissionCount + 1,
+        };
+      } catch (error) {
+        return {
+          errorMessage: error instanceof Error ? error.message : t("error"),
+          values,
+          submissionCount: previousState.submissionCount + 1,
+        };
+      }
+    },
+    initialActionState,
+  );
 
   return (
-    <Form action={handleSubmit}>
+    <Form action={formAction} key={actionState.submissionCount}>
       <FieldGroup>
         <Field>
           <FieldLabel htmlFor="name">{t("displayName")}</FieldLabel>
@@ -55,6 +87,7 @@ export function SignupForm() {
             id="name"
             name="name"
             type="text"
+            defaultValue={actionState.values?.name ?? ""}
           />
         </Field>
         <Field>
@@ -65,6 +98,7 @@ export function SignupForm() {
             id="email"
             name="email"
             type="email"
+            defaultValue={actionState.values?.email ?? ""}
           />
         </Field>
         <Field>
@@ -89,12 +123,12 @@ export function SignupForm() {
           />
         </Field>
         <Field>
-          <Button disabled={isSubmitting} type="submit">
-            {isSubmitting ? t("creatingAccount") : t("signUp")}
+          <Button disabled={isPending} type="submit">
+            {isPending ? t("creatingAccount") : t("signUp")}
           </Button>
-          {error && (
+          {actionState.errorMessage && (
             <FieldDescription className="text-destructive">
-              {error}
+              {actionState.errorMessage}
             </FieldDescription>
           )}
         </Field>
