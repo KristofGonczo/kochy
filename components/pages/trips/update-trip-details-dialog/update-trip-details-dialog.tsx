@@ -12,6 +12,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import type { ActionState } from "@/lib/forms";
 import { useTRPC } from "@/trpc/client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
@@ -25,15 +26,9 @@ type SubmittedValues = {
   endTime: string;
 };
 
-type UpdateActionState = {
-  errorMessage: string | null;
-  values: SubmittedValues | null;
-  submissionCount: number;
-};
-
 type UpdateActionPayload = FormData | { type: "reset" };
 
-const initialActionState: UpdateActionState = {
+const initialActionState: ActionState<SubmittedValues> = {
   errorMessage: null,
   values: null,
   submissionCount: 0,
@@ -80,9 +75,9 @@ const UpdateTripDetailsDialog = ({
 
   const [actionState, formAction, isPending] = useActionState(
     async (
-      previousState: UpdateActionState,
+      previousState: ActionState<SubmittedValues>,
       payload: UpdateActionPayload,
-    ): Promise<UpdateActionState> => {
+    ): Promise<ActionState<SubmittedValues>> => {
       if (!(payload instanceof FormData)) {
         return initialActionState;
       }

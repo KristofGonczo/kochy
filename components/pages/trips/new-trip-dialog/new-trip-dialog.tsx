@@ -16,6 +16,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { formatDateOnly } from "@/lib/date";
+import type { ActionState } from "@/lib/forms";
 import { useTRPC } from "@/trpc/client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
@@ -23,15 +24,9 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { startTransition, useActionState, useState } from "react";
 
-type CreateActionState = {
-  errorMessage: string | null;
-  values: TripFormValues | null;
-  submissionCount: number;
-};
-
 type CreateActionPayload = FormData | { type: "reset" };
 
-const initialActionState: CreateActionState = {
+const initialActionState: ActionState<TripFormValues> = {
   errorMessage: null,
   values: null,
   submissionCount: 0,
@@ -64,9 +59,9 @@ const NewTripDialog = ({ triggerLabel }: { triggerLabel?: string }) => {
 
   const [actionState, formAction, isPending] = useActionState(
     async (
-      previousState: CreateActionState,
+      previousState: ActionState<TripFormValues>,
       payload: CreateActionPayload,
-    ): Promise<CreateActionState> => {
+    ): Promise<ActionState<TripFormValues>> => {
       if (!(payload instanceof FormData)) {
         return {
           errorMessage: null,

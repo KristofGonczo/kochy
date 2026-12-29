@@ -13,6 +13,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { tripDetailType } from "@/db/schema";
+import type { ActionState } from "@/lib/forms";
 import { useTRPC } from "@/trpc/client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -36,15 +37,9 @@ type SubmittedValues = {
   endTime: string;
 };
 
-type CreateActionState = {
-  errorMessage: string | null;
-  values: SubmittedValues | null;
-  submissionCount: number;
-};
-
 type CreateActionPayload = FormData | { type: "reset" };
 
-const initialActionState: CreateActionState = {
+const initialActionState: ActionState<SubmittedValues> = {
   errorMessage: null,
   values: null,
   submissionCount: 0,
@@ -101,9 +96,9 @@ const NewTripDetailsDialog = ({
 
   const [actionState, formAction, isPending] = useActionState(
     async (
-      previousState: CreateActionState,
+      previousState: ActionState<SubmittedValues>,
       payload: CreateActionPayload,
-    ): Promise<CreateActionState> => {
+    ): Promise<ActionState<SubmittedValues>> => {
       if (!(payload instanceof FormData)) {
         return initialActionState;
       }

@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/dialog";
 import type { trip as tripSchema } from "@/db/schema";
 import { formatDateOnly, parseDateOnly } from "@/lib/date";
+import type { ActionState } from "@/lib/forms";
 import { useTRPC } from "@/trpc/client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { InferSelectModel } from "drizzle-orm";
@@ -23,15 +24,9 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { startTransition, useActionState } from "react";
 
-type UpdateActionState = {
-  errorMessage: string | null;
-  values: TripFormValues | null;
-  submissionCount: number;
-};
-
 type UpdateActionPayload = FormData | { type: "reset" };
 
-const initialActionState: UpdateActionState = {
+const initialActionState: ActionState<TripFormValues> = {
   errorMessage: null,
   values: null,
   submissionCount: 0,
@@ -74,9 +69,9 @@ const UpdateTripDialog = ({
 
   const [actionState, formAction, isPending] = useActionState(
     async (
-      previousState: UpdateActionState,
+      previousState: ActionState<TripFormValues>,
       payload: UpdateActionPayload,
-    ): Promise<UpdateActionState> => {
+    ): Promise<ActionState<TripFormValues>> => {
       if (!(payload instanceof FormData)) {
         return {
           errorMessage: null,

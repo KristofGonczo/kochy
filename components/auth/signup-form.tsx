@@ -2,6 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
+import type { ActionState } from "@/lib/forms";
 import { useTranslations } from "next-intl";
 import Form from "next/form";
 import { useRouter } from "next/navigation";
@@ -9,16 +10,12 @@ import { useActionState } from "react";
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "../ui/field";
 import { Input } from "../ui/input";
 
-type SignupActionState = {
-  errorMessage: string | null;
-  values: {
-    name: string;
-    email: string;
-  } | null;
-  submissionCount: number;
+type SubmittedValues = {
+  name: string;
+  email: string;
 };
 
-const initialActionState: SignupActionState = {
+const initialActionState: ActionState<SubmittedValues> = {
   errorMessage: null,
   values: null,
   submissionCount: 0,
@@ -35,9 +32,9 @@ export function SignupForm() {
 
   const [actionState, formAction, isPending] = useActionState(
     async (
-      previousState: SignupActionState,
+      previousState: ActionState<SubmittedValues>,
       formData: FormData,
-    ): Promise<SignupActionState> => {
+    ): Promise<ActionState<SubmittedValues>> => {
       const values = {
         name: getFormValue(formData, "name"),
         email: getFormValue(formData, "email"),
